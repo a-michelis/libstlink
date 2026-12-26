@@ -1,0 +1,2 @@
+rm 9001
+flash.erase_page.impl cr_erase_page

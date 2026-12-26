@@ -1,0 +1,6 @@
+# everything from 9001, one key changed
+rm 9002
+inherit 9001
+flash.lock.lock_bit 7
+device.sram_size 0x2000
+flash.bank1.cr 0x40022014

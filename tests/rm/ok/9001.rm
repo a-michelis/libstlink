@@ -1,0 +1,6 @@
+# base
+rm 9001
+flash.lock.kind keyr
+flash.lock.lock_bit 31
+flash.lock.key1 0x45670123
+device.sram_size 0x1000

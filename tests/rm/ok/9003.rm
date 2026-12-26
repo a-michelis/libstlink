@@ -1,0 +1,6 @@
+# a leaf written before the section inherit still wins
+rm 9003
+flash.lock.key2 0x1
+inherit 9002
+flash.lock inherit 9001
+device.sram_size 0x3000

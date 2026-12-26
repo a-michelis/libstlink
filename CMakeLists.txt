@@ -96,6 +96,7 @@ include_directories(${LIBUSB_INCLUDE_DIR})
 
 # Include directories containing header files
 include_directories(src/stlink-lib)
+include_directories(src/stlink-lib/rm)
 include_directories(inc)                        # contains top-level header files
 
 # Project version file
@@ -114,6 +115,7 @@ set(STLINK_API_HEADERS
     "${CMAKE_SOURCE_DIR}/inc/stlink_backend.h"
     "${CMAKE_SOURCE_DIR}/inc/stlink_error.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/chipid.h"
+    "${CMAKE_SOURCE_DIR}/src/stlink-lib/rm/rm.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/common_flash.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/flash_loader.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/helper.h"
@@ -146,12 +148,14 @@ set(STLINK_LIB_PRIVATE_HEADERS
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/progress.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/stlink_error_internal.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/stlink_hw.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/target_internal.h")
+    "${CMAKE_SOURCE_DIR}/src/stlink-lib/target_internal.h"
+    "${CMAKE_SOURCE_DIR}/src/stlink-lib/rm/rm_parser.h")
 list(APPEND STLINK_HEADERS ${STLINK_API_HEADERS} ${STLINK_INCLUDED_HEADERS} ${STLINK_INTERNAL_HEADERS}
                            ${STLINK_LIB_PRIVATE_HEADERS})
 
 file(GLOB STLINK_LIB_SOURCES
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/*.c")
+    "${CMAKE_SOURCE_DIR}/src/stlink-lib/*.c"
+    "${CMAKE_SOURCE_DIR}/src/stlink-lib/rm/*.c")
 list(APPEND STLINK_SOURCES ${STLINK_LIB_SOURCES})
 
 # Install library header files, except the internal ones

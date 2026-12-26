@@ -38,6 +38,10 @@ foreach (test logging progress hw)
     stlink_add_test(${test} LIB ${STLINK_LIB_STATIC})
 endforeach ()
 
+# The RM files loader, on the small RM files in tests/rm/<case>/
+stlink_add_test(rm LIB ${STLINK_LIB_STATIC} INCLUDES "${CMAKE_SOURCE_DIR}/src/stlink-lib")
+target_compile_definitions(test-rm PRIVATE TEST_RM_DIR="${CMAKE_CURRENT_SOURCE_DIR}/rm")
+
 foreach (test target_info read_mem write_mem error compat)
     stlink_add_test(${test} LIB ${TEST_LIB})
 endforeach ()

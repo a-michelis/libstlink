@@ -1,0 +1,4 @@
+# the number comes from the rm line, not the file name
+rm 9005
+device.sram_size 0x5000
+flash.lock.lock_bit -

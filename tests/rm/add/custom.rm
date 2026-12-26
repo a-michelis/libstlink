@@ -1,0 +1,4 @@
+rm 9100
+inherit 9002
+flash.lock inherit 9001
+device.sram_size 0x1234
