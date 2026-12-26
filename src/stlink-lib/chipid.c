@@ -263,13 +263,20 @@ void stlink_init_chipids(const char *dir_to_scan) {
         return;
     }
 
-#ifdef STLINK_CHIPS_SRC_DIR
+#ifdef STLINK_CONFIG_SRC_DIR
     /* A debug build is for working on the code, not for installing, so it reads
      * the checkout. The macro is only defined for that configuration. */
-    if(search_for_chips(STLINK_CHIPS_SRC_DIR)) { return; }
+    if(search_for_chips(STLINK_CONFIG_SRC_DIR)) { return; }
 #endif
 
+    /* The name of v1.9.0, no longer read: say so instead of ignoring it silently */
     from_env = getenv("STLINK_CHIPS_DIR");
+
+    if((from_env != NULL) && (*from_env != '\0')) {
+        WLOG("STLINK_CHIPS_DIR is no longer used, set STLINK_CONFIG_DIR instead\n");
+    }
+
+    from_env = getenv("STLINK_CONFIG_DIR");
 
     if((from_env != NULL) && (*from_env != '\0') && search_for_chips(from_env)) { return; }
 
@@ -283,7 +290,7 @@ void stlink_init_chipids(const char *dir_to_scan) {
         }
     }
 
-    ELOG("Can't find any chip description file. Set STLINK_CHIPS_DIR, or log at debug level "
+    ELOG("Can't find any chip description file. Set STLINK_CONFIG_DIR, or log at debug level "
          "(st-flash --debug, st-util -v) to see every path that was tried.\n");
 }
 

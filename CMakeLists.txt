@@ -432,7 +432,7 @@ endif()
 ###
 
 # MCU chip configuration files
-add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CHIPS_SRC_DIR="${CMAKE_SOURCE_DIR}/config/chips"> )
+add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CONFIG_SRC_DIR="${CMAKE_SOURCE_DIR}/config/chips"> )
 file(GLOB CHIP_FILES ${CMAKE_SOURCE_DIR}/config/chips/*.chip)
 install(FILES ${CHIP_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config/chips)
 

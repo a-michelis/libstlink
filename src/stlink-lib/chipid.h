@@ -118,7 +118,7 @@ void process_chipfile(char *fname);
  * If @p dir_to_scan is given, only this directory is read. Otherwise the first
  * of these directories containing chip files is used: the source tree
  * (debug builds only), the directory in the environment variable
- * STLINK_CHIPS_DIR, then "../share/stlink/config/chips" and "chips"
+ * STLINK_CONFIG_DIR, then "../share/stlink/config/chips" and "chips"
  * relative to the directory of the executable.
  *
  * @ingroup api_chipid

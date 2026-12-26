@@ -83,6 +83,7 @@ Updates & changes:
 - [general] CPack packages: the changelogs of the DEB and RPM package are derived from CHANGELOG.md ([#1519](https://github.com/stlink-org/stlink/issues/1519))
 - [general] Tests: common helpers, one libusb mock and one CMake function for all test programs ([#1519](https://github.com/stlink-org/stlink/issues/1519))
 - [general] Windows socket layer: unused fallback definitions removed ([#1519](https://github.com/stlink-org/stlink/issues/1519))
+- [stlink-lib] The environment variable `STLINK_CHIPS_DIR` is renamed to `STLINK_CONFIG_DIR`; a set `STLINK_CHIPS_DIR` is no longer read and logs a warning
 
 Fixes:
 
