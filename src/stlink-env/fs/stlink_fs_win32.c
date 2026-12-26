@@ -77,3 +77,38 @@ bool search_for_chips(const char *dir) {
 
     return (found);
 }
+
+int stlink_fs_for_each(const char *dir, const char *ext, int (*fn)(const char *path, void *ctx), void *ctx) {
+    WIN32_FIND_DATAA ffd;
+    char path[MAX_PATH] = {0};
+    HANDLE hFind;
+    int ret = 0;
+
+    if(FAILED(StringCchCopyA(path, sizeof(path), dir)) ||
+        FAILED(StringCchCatA(path, sizeof(path), "/*")) ||
+        FAILED(StringCchCatA(path, sizeof(path), ext))) {
+        ELOG("Path too long: %s\n", dir);
+        return (-1);
+    }
+
+    hFind = FindFirstFileA(path, &ffd);
+
+    if(INVALID_HANDLE_VALUE == hFind) {
+        return ((GetLastError() == ERROR_FILE_NOT_FOUND) ? 0 : -1);   // no such file is not an error
+    }
+
+    do {
+        if(FAILED(StringCchCopyA(path, sizeof(path), dir)) ||
+            FAILED(StringCchCatA(path, sizeof(path), "/")) ||
+            FAILED(StringCchCatA(path, sizeof(path), ffd.cFileName))) {
+            ELOG("Path too long: %s/%s\n", dir, ffd.cFileName);
+            continue;
+        }
+
+        ret = fn(path, ctx);
+    } while ((ret == 0) && (FindNextFileA(hFind, &ffd) != 0));
+
+    FindClose(hFind);
+
+    return (ret);
+}

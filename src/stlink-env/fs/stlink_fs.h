@@ -42,6 +42,18 @@ bool stlink_exe_dir(char *buf, size_t len);
  */
 bool search_for_chips(const char *dir);
 
+/**
+ * Call a function for every file in a directory whose name ends with a given extension.
+ * @ingroup api_internal
+ * @param dir the directory
+ * @param ext the end of the file name, e.g. ".rm"
+ * @param fn  called with the path of each file and @p ctx; a non-zero return stops the walk
+ * @param ctx passed to @p fn
+ * @return    the first non-zero return of @p fn, 0 if every call returned 0 (or there was
+ *            no such file), -1 if @p dir cannot be read
+ */
+int stlink_fs_for_each(const char *dir, const char *ext, int (*fn)(const char *path, void *ctx), void *ctx);
+
 #ifdef __cplusplus
 }
 #endif // __cplusplus

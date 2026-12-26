@@ -80,3 +80,30 @@ bool search_for_chips(const char *dir) {
 
     return (found);
 }
+
+int stlink_fs_for_each(const char *dir, const char *ext, int (*fn)(const char *path, void *ctx), void *ctx) {
+    DIR *d = opendir(dir);
+    struct dirent *entry;
+    size_t el = strlen(ext);
+    int ret = 0;
+
+    if(d == NULL) { return (-1); }
+
+    while ((ret == 0) && ((entry = readdir(d)) != NULL)) {
+        char path[1024];
+        size_t nl = strlen(entry->d_name);
+
+        if((nl <= el) || (strcmp(entry->d_name + nl - el, ext) != 0)) { continue; }
+
+        if(snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name) >= (int)sizeof(path)) {
+            ELOG("Path too long: %s/%s\n", dir, entry->d_name);
+            continue;
+        }
+
+        ret = fn(path, ctx);
+    }
+
+    closedir(d);
+
+    return (ret);
+}
