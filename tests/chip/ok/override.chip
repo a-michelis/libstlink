@@ -1,0 +1,6 @@
+# a chip on RM 9002 with two overrides
+dev_type CHIP_B
+chip_id 0x222
+rm 9002
+rm.device.sram_size 0x8000
+rm.flash.lock.per_bank true

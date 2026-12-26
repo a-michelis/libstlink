@@ -1,0 +1,5 @@
+# the order of the lines does not matter
+rm.device.sram_size 0x400
+rm 9001
+chip_id 0x333
+dev_type CHIP_C

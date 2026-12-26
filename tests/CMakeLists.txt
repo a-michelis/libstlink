@@ -42,6 +42,11 @@ endforeach ()
 stlink_add_test(rm LIB ${STLINK_LIB_STATIC} INCLUDES "${CMAKE_SOURCE_DIR}/src/stlink-lib")
 target_compile_definitions(test-rm PRIVATE TEST_RM_DIR="${CMAKE_CURRENT_SOURCE_DIR}/rm")
 
+# The chip files loader, on the small chip files in tests/chip/<case>/ and the RM files of tests/rm/ok/
+stlink_add_test(chip LIB ${STLINK_LIB_STATIC} INCLUDES "${CMAKE_SOURCE_DIR}/src/stlink-lib")
+target_compile_definitions(test-chip PRIVATE TEST_RM_DIR="${CMAKE_CURRENT_SOURCE_DIR}/rm"
+                                             TEST_CHIP_DIR="${CMAKE_CURRENT_SOURCE_DIR}/chip")
+
 foreach (test target_info read_mem write_mem error compat)
     stlink_add_test(${test} LIB ${TEST_LIB})
 endforeach ()

@@ -1,0 +1,4 @@
+# a chip on RM 9001, no overrides
+dev_type CHIP_A
+chip_id 0x111
+rm 9001
