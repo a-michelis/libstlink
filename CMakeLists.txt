@@ -431,10 +431,12 @@ endif()
 # Additional build tasks
 ###
 
-# MCU chip configuration files
-add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CONFIG_SRC_DIR="${CMAKE_SOURCE_DIR}/config/chips"> )
-file(GLOB CHIP_FILES ${CMAKE_SOURCE_DIR}/config/chips/*.chip)
-install(FILES ${CHIP_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config/chips)
+# Device configuration: reference manual files (config/rm) and chip files (config/chip)
+add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CONFIG_SRC_DIR="${CMAKE_SOURCE_DIR}/config"> )
+file(GLOB RM_FILES ${CMAKE_SOURCE_DIR}/config/rm/*.rm)
+install(FILES ${RM_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config/rm)
+file(GLOB CHIP_FILES ${CMAKE_SOURCE_DIR}/config/chip/*.chip)
+install(FILES ${CHIP_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config/chip)
 
 # Documentation / manpages
 option(STLINK_GENERATE_MANPAGES "Generate manpages with pandoc" OFF)
