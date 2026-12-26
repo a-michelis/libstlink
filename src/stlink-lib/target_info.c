@@ -59,10 +59,10 @@ uint32_t stlink_get_core_id(const stlink_t *sl) {
 /**
  * @brief  Flash type of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::flash_type; STM32_FLASH_TYPE_UNKNOWN if @p sl is NULL
+ * @retval stlink_t::rm.flash.type; STM32_FLASH_TYPE_UNKNOWN if @p sl is NULL
  */
 enum stm32_flash_type stlink_get_flash_type(const stlink_t *sl) {
-    return (sl != NULL ? sl->flash_type : STM32_FLASH_TYPE_UNKNOWN);
+    return (sl != NULL ? sl->rm.flash.type : STM32_FLASH_TYPE_UNKNOWN);
 }
 
 /**
@@ -86,10 +86,10 @@ uint32_t stlink_get_flash_size(const stlink_t *sl) {
 /**
  * @brief  Flash page size of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::flash_pgsz in bytes; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.flash_pagesize in bytes; 0 if @p sl is NULL
  */
 uint32_t stlink_get_flash_pagesize(const stlink_t *sl) {
-    return (sl != NULL ? sl->flash_pgsz : 0);
+    return (sl != NULL ? sl->rm.device.flash_pagesize : 0);
 }
 
 /**
@@ -104,73 +104,76 @@ stm32_addr_t stlink_get_sram_base(const stlink_t *sl) {
 /**
  * @brief  Size of the SRAM of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::sram_size in bytes; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.sram_size in bytes; 0 if @p sl is NULL
  */
 uint32_t stlink_get_sram_size(const stlink_t *sl) {
-    return (sl != NULL ? sl->sram_size : 0);
+    return (sl != NULL ? sl->rm.device.sram_size : 0);
 }
 
 /**
  * @brief  Start address of the system memory (bootloader ROM) of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::sys_base; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.bootrom_base; 0 if @p sl is NULL
  */
 stm32_addr_t stlink_get_system_memory_base(const stlink_t *sl) {
-    return (sl != NULL ? sl->sys_base : 0);
+    return (sl != NULL ? sl->rm.device.bootrom_base : 0);
 }
 
 /**
  * @brief  Size of the system memory (bootloader ROM) of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::sys_size in bytes; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.bootrom_size in bytes; 0 if @p sl is NULL
  */
 uint32_t stlink_get_system_memory_size(const stlink_t *sl) {
-    return (sl != NULL ? sl->sys_size : 0);
+    return (sl != NULL ? sl->rm.device.bootrom_size : 0);
 }
 
 /**
  * @brief  Address of the option bytes of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::option_base; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.option_base; 0 if @p sl is NULL
  */
 stm32_addr_t stlink_get_option_base(const stlink_t *sl) {
-    return (sl != NULL ? sl->option_base : 0);
+    return (sl != NULL ? sl->rm.device.option_base : 0);
 }
 
 /**
  * @brief  Size of the option bytes of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::option_size in bytes; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.option_size in bytes; 0 if @p sl is NULL
  */
 uint32_t stlink_get_option_size(const stlink_t *sl) {
-    return (sl != NULL ? sl->option_size : 0);
+    return (sl != NULL ? sl->rm.device.option_size : 0);
 }
 
 /**
  * @brief  Start address of the OTP area of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::otp_base; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.otp_base; 0 if @p sl is NULL
  */
 stm32_addr_t stlink_get_otp_base(const stlink_t *sl) {
-    return (sl != NULL ? sl->otp_base : 0);
+    return (sl != NULL ? sl->rm.device.otp_base : 0);
 }
 
 /**
  * @brief  Size of the OTP area of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::otp_size in bytes; 0 if @p sl is NULL
+ * @retval stlink_t::rm.device.otp_size in bytes; 0 if @p sl is NULL
  */
 uint32_t stlink_get_otp_size(const stlink_t *sl) {
-    return (sl != NULL ? sl->otp_size : 0);
+    return (sl != NULL ? sl->rm.device.otp_size : 0);
 }
 
 /**
  * @brief  Additional features of the target.
  * @param  sl device handle, may be NULL
- * @retval stlink_t::chip_flags (CHIP_F_* bits); 0 if @p sl is NULL
+ * @retval CHIP_F_* bits from stlink_t::rm (dual bank, SWO trace port); 0 if @p sl is NULL
  */
 uint32_t stlink_get_chip_flags(const stlink_t *sl) {
-    return (sl != NULL ? sl->chip_flags : 0);
+    if(sl == NULL) { return (0); }
+
+    return ((sl->rm.device.dualbank ? CHIP_F_HAS_DUAL_BANK : 0) |
+            (sl->rm.trace.port_base != 0 ? CHIP_F_HAS_SWO_TRACING : 0));
 }
 
 /**
@@ -282,8 +285,8 @@ int32_t stlink_set_flash_size(stlink_t *sl, uint32_t flash_size) {
 
     base = sl->flash_base;
 
-    if((sl->flash_type == STM32_FLASH_TYPE_L5 || sl->flash_type == STM32_FLASH_TYPE_U3 ||
-        sl->flash_type == STM32_FLASH_TYPE_U5) && STM32_FLASH_SECURE_BASE > base) {
+    if((sl->rm.flash.type == STM32_FLASH_TYPE_L5 || sl->rm.flash.type == STM32_FLASH_TYPE_U3 ||
+        sl->rm.flash.type == STM32_FLASH_TYPE_U5) && STM32_FLASH_SECURE_BASE > base) {
         base = STM32_FLASH_SECURE_BASE;
     }
 
@@ -298,10 +301,10 @@ int32_t stlink_set_flash_size(stlink_t *sl, uint32_t flash_size) {
 /**
  * @brief  Set the flash page size of the target.
  * @param  sl       device handle, may be NULL
- * @param  pagesize new value of stlink_t::flash_pgsz in bytes
+ * @param  pagesize new value of stlink_t::rm.device.flash_pagesize in bytes
  * @retval 0 on success, -1 if @p sl is NULL, @p pagesize is 0 or
  *         stlink_t::flash_base + @p pagesize exceeds 0xffffffff;
- *         stlink_t::flash_pgsz is unchanged then
+ *         stlink_t::rm.device.flash_pagesize is unchanged then
  * @note   The library divides by the page size (e.g. calculate_L4_page(),
  *         calculate_H7_sectornum(), the page number of the flash erase), so 0
  *         is rejected. It also adds it to addresses and offsets in 32 bit (e.g.
@@ -315,6 +318,6 @@ int32_t stlink_set_flash_pagesize(stlink_t *sl, uint32_t pagesize) {
         return (-1);
     }
 
-    sl->flash_pgsz = pagesize;
+    sl->rm.device.flash_pagesize = pagesize;
     return (0);
 }

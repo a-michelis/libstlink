@@ -50,7 +50,7 @@ uint32_t calculate_F4_sectornum(uint32_t flashaddr);
  * @brief  Sector number of a flash address on STM32F2/F4 (sectors of 16, 64 and 128 KiB).
  * @note   Library internal, not exported (new in v1.9.1).
  *         Single-bank flash is numbered without a gap from sector 0. With two
- *         banks (CHIP_F_HAS_DUAL_BANK set) bank 2 starts at half the flash size
+ *         banks (rm.device.dualbank set) bank 2 starts at half the flash size
  *         with sector 12, also when bank 1 ends with sector 7 on 1 MiB devices.
  * @param  sl device handle
  * @param  flashaddr address inside the flash
@@ -75,7 +75,7 @@ uint32_t calculate_F7_sectornum(uint32_t flashaddr);
  * @brief  Sector number of a flash address on STM32F7 devices.
  * @note   Library internal, not exported (new in v1.9.1).
  *         Single-bank layout: sectors of 32, 128 and 256 KiB, numbered 0 to 11.
- *         F76x/F77x in dual-bank mode (CHIP_F_HAS_DUAL_BANK set): two banks of
+ *         F76x/F77x in dual-bank mode (rm.device.dualbank set): two banks of
  *         half the flash size with sectors of 16, 64 and 128 KiB; bank 2 starts
  *         with sector 12.
  * @param  sl device handle
@@ -90,7 +90,7 @@ uint32_t calculate_F7_device_sectornum(stlink_t *sl, uint32_t flashaddr);
  * @param sl        device handle
  * @param flashaddr address in flash
  * @param bank      BANK_1 or BANK_2
- * @return          the sector number within the bank; 0 if stlink_t::flash_pgsz
+ * @return          the sector number within the bank; 0 if stlink_t::rm.device.flash_pagesize
  *                  is 0 (logged)
  */
 uint32_t calculate_H7_sectornum(stlink_t *sl, uint32_t flashaddr, uint32_t bank);
@@ -117,7 +117,7 @@ int32_t calculate_L4_dualbank(stlink_t *sl, bool *dual_bank);
  * @param  sl device handle
  * @param  flashaddr address in flash
  * @param  page receives the page number as expected by FLASH_CR.PNB (incl. the bank bit)
- * @retval 0 on success, -1 if stlink_t::flash_pgsz is 0 or FLASH_OPTR cannot be read
+ * @retval 0 on success, -1 if stlink_t::rm.device.flash_pagesize is 0 or FLASH_OPTR cannot be read
  *         (logged); the page number must not be used then
  */
 STLINK_LOCAL
@@ -129,7 +129,7 @@ int32_t calculate_L4_device_page(stlink_t *sl, uint32_t flashaddr, uint32_t *pag
  * @param sl        device handle
  * @param flashaddr address in flash
  * @return          the page number as expected by FLASH_CR.PNB (incl. the bank bit);
- *                  0 if stlink_t::flash_pgsz is 0 (logged), the page number of
+ *                  0 if stlink_t::rm.device.flash_pagesize is 0 (logged), the page number of
  *                  single-bank mode if FLASH_OPTR cannot be read (logged)
  */
 uint32_t calculate_L4_page(stlink_t *sl, uint32_t flashaddr);

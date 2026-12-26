@@ -1,0 +1,9 @@
+# F1xx_CL.chip - STM32F1xx Connectivity Line device (F105 / F107)
+
+dev_type                            STM32F1xx_CL
+chip_id                             0x418         // STM32_CHIPID_F1_CONN
+rm                                  0008          // was flash_type F0_F1_F3
+
+# overrides of the RM values for this chip
+rm.device.bootrom_base              0x1fffb000
+rm.device.bootrom_size              0x4800        // 18 KB

@@ -1,0 +1,5 @@
+# L47x_L48x.chip - STM32L47x / STM32L48x device
+
+dev_type                            STM32L47x_L48x
+chip_id                             0x415         // STM32_CHIPID_L4
+rm                                  0351          // was flash_type L4

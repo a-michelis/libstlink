@@ -2,6 +2,9 @@
 # Build test executables
 ###
 
+# The RM and chip files of the source tree, for tests that need the flash controller of a family
+add_compile_definitions(TEST_CONFIG_DIR="${CMAKE_SOURCE_DIR}/config")
+
 if (WIN32)
     set(TEST_LIB ${STLINK_LIB_STATIC})
 else ()
@@ -115,7 +118,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMPILE_DEFINITIONS main=st_flash_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
     # the chip descriptions of the source tree, for the checks that use them
-    target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/config/chips")
 endif ()
 
 stlink_add_test(flash LIB ${TEST_LIB} SOURCES ${ST_FLASH_OPTS} INCLUDES ${ST_FLASH_INCLUDES})

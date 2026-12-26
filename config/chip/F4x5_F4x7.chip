@@ -1,0 +1,8 @@
+# F4x5_F4x7.chip - STM32F4x5 / STM32F4x7 device
+
+dev_type                            STM32F4x5_F4x7
+chip_id                             0x413         // STM32_CHIPID_F4
+rm                                  0090          // was flash_type F2_F4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x20000       // 128 KB at 0x20000000 (without the 64 KB CCM RAM at 0x10000000)

@@ -1,0 +1,77 @@
+# rm0432.rm - STM32L4R/L4S, L4P/L4Q
+rm                                  0432
+
+device.flash_size_reg               0x1fff75e0
+device.flash_pagesize               0x1000        // 4 KB
+device.sram_size                    0x50000       // default of 2 chips; others override; 320 KB
+device.bootrom_base                 0x1fff0000
+device.bootrom_size                 0x7000        // 28 KB
+device.option_base                  0x1ff00000
+device.option_size                  0x4           // 4 B
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     false
+flash.type                          L4            // the flash type the code branches on
+
+flash.bank1.cr                      0x40022014    // FLASH_CR
+flash.bank1.sr                      0x40022010    // FLASH_SR
+flash.bank1.keyr                    0x40022008    // FLASH_KEYR
+flash.bank1.ar                      -
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00010000    // BSY
+flash.status.ready_mask             -
+flash.status.error_mask             0x0000C3FA
+flash.status.wrperr_mask            0x00000010
+flash.status.progerr_mask           0x00000008
+flash.status.pgaerr_mask            0x00000020
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 31
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40022014
+flash.option.keyr                   0x4002200C    // FLASH_OPTKEYR
+flash.option.lock_bit               30            // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             page
+flash.erase_page.enable_bit         1             // PER
+flash.erase_page.index              3 8           // PNB
+flash.erase_page.bank_bit           11            // BKER
+flash.erase_page.clear_with_select  0x00008004    // MER1, MER2
+flash.erase_page.enable_first       false
+flash.erase_page.start_bit          16            // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000000
+flash.erase_page.map                -             // not implemented yet; will be l4_page_map
+
+flash.program.pg_bit                0             // PG
+
+flash.mass_erase.mask               0x00008004
+
+trace.port.impl                     -             // not implemented yet; will be tpiu
+trace.port.base                     0xE0040000    // TPIU
+trace.port.funnel                   -
+trace.dbgmcu.cr                     0xE0042004    // DBGMCU_CR
+trace.dbgmcu.set                    0x00000027    // SLEEP, STOP, STANDBY, TRACE_IOEN, async
+trace.dbgmcu.clear                  0x000000C0    // TRACE_MODE
+
+# todo: L4P5 1 MB, the RM contradicts itself on DBANK vs DB1M (pass2, unclear)

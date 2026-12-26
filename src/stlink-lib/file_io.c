@@ -82,7 +82,7 @@ typedef bool (*save_block_fn)(void *arg, uint8_t *block, ssize_t len);
   *         requires to be word aligned; from an unaligned address this read up
   *         to 3 bytes beyond the word that holds the last byte of the range.
   * @note   A block holds one flash page, at most STLINK_READ_BLOCK_SIZE bytes.
-  *         Without a page size (stlink_t::flash_pgsz 0, e.g. a target with an
+  *         Without a page size (stlink_t::rm.device.flash_pagesize 0, e.g. a target with an
   *         unknown flash type) STLINK_READ_BLOCK_SIZE is used: a block of 0
   *         bytes never ended the loop.
   * @note   An invalid range is recorded as STLINK_ERR_PARAM, a failed callback
@@ -111,8 +111,8 @@ static int32_t stlink_read(stlink_t *sl, stm32_addr_t addr, uint32_t size, save_
         return (-1);
     }
 
-    uint32_t cmp_size = (sl->flash_pgsz == 0 || sl->flash_pgsz > STLINK_READ_BLOCK_SIZE) ?
-                        STLINK_READ_BLOCK_SIZE : sl->flash_pgsz;
+    uint32_t cmp_size = (sl->rm.device.flash_pagesize == 0 || sl->rm.device.flash_pagesize > STLINK_READ_BLOCK_SIZE) ?
+                        STLINK_READ_BLOCK_SIZE : sl->rm.device.flash_pagesize;
 
     for(uint32_t off = 0; off < size; off += cmp_size) {
         // adjust last page size
@@ -333,7 +333,7 @@ int32_t stlink_mwrite_sram(stlink_t *sl, uint8_t *data, uint32_t length, stm32_a
         ELOG("addr overruns\n");
         stlink_set_error(sl, STLINK_ERR_PARAM);
         goto on_error;
-    } else if((addr + length) > (sl->sram_base + sl->sram_size)) {
+    } else if((addr + length) > (sl->sram_base + sl->rm.device.sram_size)) {
         ELOG("addr too high\n");
         stlink_set_error(sl, STLINK_ERR_PARAM);
         goto on_error;

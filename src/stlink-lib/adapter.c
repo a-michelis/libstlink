@@ -74,7 +74,7 @@ int32_t stlink_exit_debug_mode(stlink_t *sl) {
         return 0;
     }
 
-    if(sl->flash_type != STM32_FLASH_TYPE_UNKNOWN) {
+    if(sl->rm.flash.type != STM32_FLASH_TYPE_UNKNOWN) {
         // stop debugging if the target has been identified. This must also run
         // when the last command was a reset (core_stat == TARGET_RESET, e.g.
         // `st-flash reset` or `write --reset`, since stlink_run() does not update

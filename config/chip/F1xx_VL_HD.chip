@@ -1,0 +1,5 @@
+# F1xx_VL_HD.chip - STM32F1xx high density Value Line device
+
+dev_type                            STM32F1xx_VL_HD
+chip_id                             0x428         // STM32_CHIPID_F1_VL_HD
+rm                                  0041          // was flash_type F0_F1_F3

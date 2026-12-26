@@ -1,0 +1,5 @@
+# F411xC_xE.chip - STM32F411xC/xE device
+
+dev_type                            STM32F411xC_xE
+chip_id                             0x431         // STM32_CHIPID_F411xx
+rm                                  0383          // was flash_type F2_F4

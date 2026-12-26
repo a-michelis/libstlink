@@ -1,0 +1,5 @@
+# H7Ax_H7Bx.chip - STM32H7Ax / STM32H7Bx device
+
+dev_type                            STM32H7Ax_H7Bx
+chip_id                             0x480         // STM32_CHIPID_H7Ax
+rm                                  0455          // was flash_type H7

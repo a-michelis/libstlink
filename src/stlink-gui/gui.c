@@ -565,13 +565,13 @@ static void filemem_jmp_cb(GtkWidget *widget, gpointer data) {
 }
 
 static gchar *dev_format_chip_id(guint32 chip_id) {
-    const struct stlink_chipid_params *params;
+    const Chip *chip;
 
-    params = stlink_chipid_get_params(chip_id);
+    chip = chip_find(stlink_chip_table(), chip_id);
 
-    if(!params) { return (g_strdup_printf("0x%x", chip_id)); }
+    if(!chip) { return (g_strdup_printf("0x%x", chip_id)); }
 
-    return (g_strdup(params->dev_type));
+    return (g_strdup(chip->dev_type));
 }
 
 static gchar *dev_format_mem_size(gsize flash_size) {

@@ -73,7 +73,7 @@ int32_t stlink_core_id(stlink_t *sl) {
   *         flash types
   */
 uint8_t stlink_get_erased_pattern(stlink_t *sl) {
-    if(sl->flash_type == STM32_FLASH_TYPE_L0_L1) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_L0_L1) {
         return (0x00);
     } else {
         return (0xff);
@@ -111,17 +111,17 @@ int32_t stlink_cpu_id(stlink_t *sl, cortex_m3_cpuid_t *cpuid) {
   * @brief  Size of the flash page or sector containing an address.
   * @param  sl        Pointer to the stlink context
   * @param  flashaddr Address in flash
-  * @retval stlink_t::flash_pgsz, updated for devices with sectors of different
+  * @retval stlink_t::rm.device.flash_pagesize, updated for devices with sectors of different
   *         size
   * @note   For STM32F2, F4 and F7 (chip ids listed in the code) the size of the
   *         sector at @p flashaddr is calculated and stored in
-  *         stlink_t::flash_pgsz. With two banks (CHIP_F_HAS_DUAL_BANK) the
+  *         stlink_t::rm.device.flash_pagesize. With two banks (rm.device.dualbank) the
   *         sectors of bank 2 are numbered from 12 and have the sizes of the
-  *         sectors of bank 1. For all other devices flash_pgsz is returned
+  *         sectors of bank 1. For all other devices rm.device.flash_pagesize is returned
   *         unchanged.
   */
 uint32_t stlink_calculate_pagesize(stlink_t *sl, uint32_t flashaddr) {
-    bool dual_bank = (sl->chip_flags & CHIP_F_HAS_DUAL_BANK) != 0;
+    bool dual_bank = sl->rm.device.dualbank;
     uint32_t unit = 0x4000; // size of the sectors 0 to 3
     uint32_t sector;
 
@@ -147,7 +147,7 @@ uint32_t stlink_calculate_pagesize(stlink_t *sl, uint32_t flashaddr) {
             unit = 0x8000;
         }
     } else {
-        return (sl->flash_pgsz);
+        return (sl->rm.device.flash_pagesize);
     }
 
     // with two banks the sectors of bank 2 are numbered from 12
@@ -156,8 +156,8 @@ uint32_t stlink_calculate_pagesize(stlink_t *sl, uint32_t flashaddr) {
     }
 
     // 4 sectors of one unit, one of 4 units, the following ones of 8 units
-    sl->flash_pgsz = (sector < 4) ? unit : (sector < 5) ? 4 * unit : 8 * unit;
-    return (sl->flash_pgsz);
+    sl->rm.device.flash_pagesize = (sector < 4) ? unit : (sector < 5) ? 4 * unit : 8 * unit;
+    return (sl->rm.device.flash_pagesize);
 }
 
 /**
@@ -330,11 +330,11 @@ static void stlink_probe_ap(stlink_t *sl) {
   * @param  sl Pointer to the stlink context
   * @retval 0 on success, also for a chip with unknown flash type or a flash
   *         page size of 0 in its description (then stlink_t::flash_size is 0
-  *         and stlink_t::flash_type is not set), -1 if the chip id could not be
-  *         read or is not in the chip database
+  *         and stlink_t::rm.flash.type is not set), -1 if the chip id could not be
+  *         read or is not in the chip table
   * @note   Reads the core id, selects the access port of the CPU
   *         (stlink_probe_ap()), reads the chip id, takes the parameters from
-  *         the chip database and reads the flash size from the target. Flash
+  *         the chip table and reads the flash size from the target. Flash
   *         size, SRAM size, page size and the dual bank flag are then corrected
   *         for individual chips from size registers and option bytes.
   * @note   A chip description without a flash page size is treated like an
@@ -344,7 +344,7 @@ static void stlink_probe_ap(stlink_t *sl) {
   *         taken as unreadable: the core is reset and halted at the reset
   *         vector; if that succeeds, the size is read again and DEMCR is set
   *         to TRCENA only, which disarms the vector catch of the reset.
-  * @note   A chip id that is not in the chip database is recorded as
+  * @note   A chip id that is not in the chip table is recorded as
   *         STLINK_ERR_UNSUPPORTED, a failed read by the backend (see
   *         stlink_last_error()).
   */
@@ -352,7 +352,7 @@ int32_t stlink_load_device_params(stlink_t *sl) {
     // This seems to normally work so is unnecessary info for a normal user.
     // Demoted to debug. -- REW
     DLOG("Loading device parameters....\n");
-    const struct stlink_chipid_params *params = NULL;
+    const Chip *chip = NULL;
     stlink_core_id(sl);
     uint32_t flash_size = 0;
 
@@ -362,23 +362,27 @@ int32_t stlink_load_device_params(stlink_t *sl) {
         return (-1);
     }
 
-    params = stlink_chipid_get_params(sl->chip_id);
+    chip = chip_find(stlink_chip_table(), sl->chip_id);
 
-    if(params == NULL) {
+    if(chip == NULL) {
         WLOG("unknown chip id! %#x\n", sl->chip_id);
         stlink_set_error(sl, STLINK_ERR_UNSUPPORTED);
         return (-1);
     }
 
-    if(params->flash_type == STM32_FLASH_TYPE_UNKNOWN) {
+    // the RM of the chip with its overrides; the corrections below are written into this copy
+    sl->rm = chip->rm;
+
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_UNKNOWN) {
         WLOG("Invalid flash type, please check device declaration\n");
         sl->flash_size = 0;
         return (0);
     }
 
     // the flash functions step through the flash page by page and divide by the page size
-    if(params->flash_pagesize == 0) {
+    if(sl->rm.device.flash_pagesize == 0) {
         WLOG("Invalid flash page size 0, please check device declaration\n");
+        sl->rm.flash.type = STM32_FLASH_TYPE_UNKNOWN;   // treated as an unknown flash type, as before
         sl->flash_size = 0;
         return (0);
     }
@@ -389,8 +393,8 @@ int32_t stlink_load_device_params(stlink_t *sl) {
 
     // A flash size register that cannot be read counts as 0: the flash size is unknown then (see
     // the rules for 0 below), and the other parameters of the device are set nevertheless.
-    if(stlink_read_debug32(sl, (params->flash_size_reg) & ~3, &flash_size)) {
-        WLOG("Failed to read the flash size register at %#010x\n", params->flash_size_reg);
+    if(stlink_read_debug32(sl, (sl->rm.device.flash_size_reg) & ~3, &flash_size)) {
+        WLOG("Failed to read the flash size register at %#010x\n", sl->rm.device.flash_size_reg);
         flash_size = 0;
     }
 
@@ -403,13 +407,13 @@ int32_t stlink_load_device_params(stlink_t *sl) {
     // DEMCR.VC_CORERESET, which lives in the debug power domain and survives
     // NRST, so disarm it afterwards to keep the board's reset button working.
     if(sl->ap != 0) {
-        uint32_t size_kb = (params->flash_size_reg & 2) ? (flash_size >> 16) : flash_size;
+        uint32_t size_kb = (sl->rm.device.flash_size_reg & 2) ? (flash_size >> 16) : flash_size;
         size_kb &= 0xffff;
         if(size_kb == 0 || size_kb > 0x2000 /* > 8 MiB */) {
             WLOG("Bogus flash size (0x%08x) on AP%d, retrying after reset-halt\n",
                  flash_size, sl->ap);
             if(!stlink_soft_reset(sl, 1 /* halt on reset */)) {
-                if(stlink_read_debug32(sl, (params->flash_size_reg) & ~3, &flash_size)) {
+                if(stlink_read_debug32(sl, (sl->rm.device.flash_size_reg) & ~3, &flash_size)) {
                     flash_size = 0;
                 }
 
@@ -418,11 +422,11 @@ int32_t stlink_load_device_params(stlink_t *sl) {
         }
     }
 
-    if(params->flash_size_reg & 2) {
+    if(sl->rm.device.flash_size_reg & 2) {
         flash_size = flash_size >> 16;
     }
 
-    if(params->flash_type != STM32_FLASH_TYPE_WB0) {
+    if(sl->rm.flash.type != STM32_FLASH_TYPE_WB0) {
         flash_size = flash_size & 0xffff;
     }
 
@@ -440,47 +444,33 @@ int32_t stlink_load_device_params(stlink_t *sl) {
         } else {
             sl->flash_size = 256 * 1024;
         }
-    } else if(params->flash_type == STM32_FLASH_TYPE_WB0) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_WB0) {
         sl->flash_base = STM32WB0_FLASH_BASE;
         sl->flash_size = ((flash_size & 0x1ffff) + 1) * 4;
         if(sl->chip_id == STM32_CHIPID_WL3x) {
             // RM0511, p211
             switch((flash_size >> STM32_FLASH_WB0_RAM_SIZE) & 0x01) {
-            case 0: sl->sram_size = 16*1024; break;
-            case 1: sl->sram_size = 32*1024; break;
+            case 0: sl->rm.device.sram_size = 16*1024; break;
+            case 1: sl->rm.device.sram_size = 32*1024; break;
             }
         } else if(sl->chip_id != STM32_CHIPID_WB05) {
             // WB06/WB07 RM0530, p149
             // WB09      RM0505, p183
             switch((flash_size >> STM32_FLASH_WB0_RAM_SIZE) & 0x03) {
             case 0: // also 32kB
-            case 1: sl->sram_size = 32*1024; break;
-            case 2: sl->sram_size = 48*1024; break;
-            case 3: sl->sram_size = 64*1024; break;
+            case 1: sl->rm.device.sram_size = 32*1024; break;
+            case 2: sl->rm.device.sram_size = 48*1024; break;
+            case 3: sl->rm.device.sram_size = 64*1024; break;
             }
         }
     } else {
         sl->flash_size = flash_size * 1024;
     }
 
-    sl->flash_type = params->flash_type;
-    sl->flash_pgsz = params->flash_pagesize;
-    // STM32WB0x/WL3x: from the RAM size code above; WB05 has no such code
-    if(params->flash_type != STM32_FLASH_TYPE_WB0 || sl->chip_id == STM32_CHIPID_WB05) {
-        sl->sram_size = params->sram_size;
-    }
-    sl->sys_base = params->bootrom_base;
-    sl->sys_size = params->bootrom_size;
-    sl->option_base = params->option_base;
-    sl->option_size = params->option_size;
-    sl->chip_flags = params->flags;
-    sl->otp_base = params->otp_base;
-    sl->otp_size = params->otp_size;
-
     // medium and low devices have the same chipid. ram size depends on flash
     // size. STM32F100xx datasheet Doc ID 16455 Table 2
     if(sl->chip_id == STM32_CHIPID_F1_VL_MD_LD && sl->flash_size < 64 * 1024) {
-        sl->sram_size = 0x1000;
+        sl->rm.device.sram_size = 0x1000;
     }
 
     // F42x/F43x/F469/F479 split the flash into two banks: always with 2 MB,
@@ -492,9 +482,9 @@ int32_t stlink_load_device_params(stlink_t *sl) {
             (sl->flash_size == 0x100000 &&
              !stlink_read_debug32(sl, STM32_FLASH_F4_OPTCR, &flash_optcr) &&
              (flash_optcr & (1u << STM32_FLASH_F4_OPTCR_DB1M)))) {
-            sl->chip_flags |= CHIP_F_HAS_DUAL_BANK;
+            sl->rm.device.dualbank = true;
         } else {
-            sl->chip_flags &= ~CHIP_F_HAS_DUAL_BANK;
+            sl->rm.device.dualbank = false;
         }
     }
 
@@ -505,17 +495,17 @@ int32_t stlink_load_device_params(stlink_t *sl) {
 
         if(!stlink_read_debug32(sl, STM32_FLASH_Gx_OPTR, &flash_optr) &&
             !(flash_optr & (1 << STM32_FLASH_G4_OPTR_DBANK))) {
-            sl->flash_pgsz <<= 1;
+            sl->rm.device.flash_pagesize <<= 1;
         }
     }
 
     // F76x/F77x only split the flash into two banks while the nDBANK option bit is cleared
-    if(sl->chip_id == STM32_CHIPID_F76xxx && (sl->chip_flags & CHIP_F_HAS_DUAL_BANK)) {
+    if(sl->chip_id == STM32_CHIPID_F76xxx && sl->rm.device.dualbank) {
         uint32_t flash_optcr;
 
         if(stlink_read_debug32(sl, STM32_FLASH_F7_OPTCR, &flash_optcr) ||
             (flash_optcr & (1u << STM32_FLASH_F7_OPTCR_NDBANK))) {
-            sl->chip_flags &= ~CHIP_F_HAS_DUAL_BANK;
+            sl->rm.device.dualbank = false;
         }
     }
 
@@ -525,7 +515,7 @@ int32_t stlink_load_device_params(stlink_t *sl) {
         bool dual_bank;
 
         if(calculate_L4_dualbank(sl, &dual_bank) == 0 && !dual_bank) {
-            sl->flash_pgsz <<= 1;
+            sl->rm.device.flash_pagesize <<= 1;
         }
     }
 
@@ -538,23 +528,23 @@ int32_t stlink_load_device_params(stlink_t *sl) {
         if(!stlink_read_debug32(sl, STM32_FLASH_L5_U3_U5_OPTR, &flash_optr) &&
             ((sl->flash_size == 512*1024 && (flash_optr & (1 << 22)) != 0) ||
              (sl->flash_size == 256*1024 && (flash_optr & (1 << 21)) != 0))) {
-            sl->flash_pgsz = 0x800;
+            sl->rm.device.flash_pagesize = 0x800;
         }
     }
 
     // H7 devices with small flash have one bank: 128 KB on H750 (one 128 KB sector)
     // and on H7B0 (sixteen 8 KB sectors), so the flash size decides, not the sector count
-    if(sl->chip_flags & CHIP_F_HAS_DUAL_BANK &&
-        sl->flash_type == STM32_FLASH_TYPE_H7) {
+    if(sl->rm.device.dualbank &&
+        sl->rm.flash.type == STM32_FLASH_TYPE_H7) {
         if(sl->flash_size <= 0x20000) {
-            sl->chip_flags &= ~CHIP_F_HAS_DUAL_BANK;
+            sl->rm.device.dualbank = false;
         }
     }
 
     ILOG("%s: %u KiB SRAM, %u KiB flash in at least %u %s pages.\n",
-        params->dev_type, (sl->sram_size / 1024), (sl->flash_size / 1024),
-        (sl->flash_pgsz < 1024) ? sl->flash_pgsz : (sl->flash_pgsz / 1024),
-        (sl->flash_pgsz < 1024) ? "byte" : "KiB");
+        chip->dev_type, (sl->rm.device.sram_size / 1024), (sl->flash_size / 1024),
+        (sl->rm.device.flash_pagesize < 1024) ? sl->rm.device.flash_pagesize : (sl->rm.device.flash_pagesize / 1024),
+        (sl->rm.device.flash_pagesize < 1024) ? "byte" : "KiB");
 
     return (0);
 }

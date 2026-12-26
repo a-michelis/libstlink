@@ -1,0 +1,5 @@
+# G43x_G44x.chip - STM32G43x / STM32G44x device
+
+dev_type                            STM32G43x_G44x
+chip_id                             0x468         // STM32_CHIPID_G4_CAT2
+rm                                  0440          // was flash_type G4

@@ -1,0 +1,9 @@
+# F401xD_xE.chip - STM32F401xD/xE device
+
+dev_type                            STM32F401xD_xE
+chip_id                             0x433         // STM32_CHIPID_F4_DE
+rm                                  0368          // was flash_type F2_F4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x18000       // 96 KB
+rm.device.option_base               0x40023C14    // todo: differs from the other chips of RM0368, check against the RM; STM32_OPTION_BYTES_BASE_F4

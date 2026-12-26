@@ -202,7 +202,7 @@ int32_t main(void) { // main() ripped out of old stlink-hw.c
 
 #if 0 /* read the system bootloader */
     fputs("\n++++++++++ reading bootloader ++++++++++++++++\n\n", stderr);
-    stlink_fread(sl, "/tmp/barfoo", sl->sys_base, sl->sys_size);
+    stlink_fread(sl, "/tmp/barfoo", sl->rm.device.bootrom_base, sl->rm.device.bootrom_size);
 #endif
 
 #if 0 /* read the flash memory */

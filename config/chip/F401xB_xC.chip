@@ -1,0 +1,5 @@
+# F401xB_xC.chip - STM32F401xB/xC device
+
+dev_type                            STM32F401xB_xC
+chip_id                             0x423         // STM32_CHIPID_F4_LP
+rm                                  0368          // was flash_type F2_F4

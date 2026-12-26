@@ -84,6 +84,11 @@ Updates & changes:
 - [general] Tests: common helpers, one libusb mock and one CMake function for all test programs ([#1519](https://github.com/stlink-org/stlink/issues/1519))
 - [general] Windows socket layer: unused fallback definitions removed ([#1519](https://github.com/stlink-org/stlink/issues/1519))
 - [stlink-lib] The environment variable `STLINK_CHIPS_DIR` is renamed to `STLINK_CONFIG_DIR`; a set `STLINK_CHIPS_DIR` is no longer read and logs a warning
+- [stlink-lib] Device data from reference manual (RM) and chip files: `config/rm/*.rm` hold the flash controller, memory and trace data of a reference manual, `config/chip/*.chip` name a chip id, its RM and the values of the chip that differ from it; they replace the chip description files of `config/chips`
+- [stlink-lib] The configuration directory (`STLINK_CONFIG_DIR`, installed as `share/stlink/config`) holds the subfolders `rm/` and `chip/`
+- [stlink-lib] API change: `stlink_t` holds the device data in `rm` (`Rm`, see `rm.h`); the fields `flash_type`, `flash_pgsz`, `sram_size`, `option_base`, `option_size`, `sys_base`, `sys_size`, `otp_base`, `otp_size` and `chip_flags` are removed, the `stlink_get_*()` accessors and `stlink_get_chip_flags()` stay
+- [stlink-lib] API change: the chip database (`struct stlink_chipid_params`, `stlink_chipid_get_params()`, `stlink_register_chipid()`) is removed; `stlink_rm_table()` and `stlink_chip_table()` with `rm_find()`, `chip_find()`, `rm_table_add()` and `chip_table_add()` replace it
+- [stlink-lib] A target whose chip id reads as 0 is no longer connected as an "unknown" device with an unknown flash type: like any chip id without a chip file, the connect fails (`STLINK_ERR_UNSUPPORTED`)
 
 Fixes:
 

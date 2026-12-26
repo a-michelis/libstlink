@@ -1,0 +1,9 @@
+# C071xx.chip - STM32C071xx device
+
+dev_type                            STM32C071xx
+chip_id                             0x493         // STM32_CHIPID_C071xx
+rm                                  0490          // was flash_type C0
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x6000        // 24 KB
+rm.device.bootrom_size              0x7000        // 28 KB (RM0490)

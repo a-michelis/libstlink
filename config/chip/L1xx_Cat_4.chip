@@ -1,0 +1,8 @@
+# L1xx_Cat_4.chip - STM32L1xx (Cat.4) device (L15xxD / L162xD)
+
+dev_type                            STM32L1xx_Cat_4
+chip_id                             0x436         // STM32_CHIPID_L1_MD_PLUS_HD
+rm                                  0038          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xc000        // 48 KB

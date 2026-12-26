@@ -1,0 +1,8 @@
+# G03x_G04x.chip - STM32G030 / STM32G031 / STM32G041 device
+
+dev_type                            STM32G03x_G04x
+chip_id                             0x466         // STM32_CHIPID_G0_CAT1
+rm                                  0444          // was flash_type G0
+
+# overrides of the RM values for this chip
+rm.device.bootrom_size              0x2000        // 8 KB

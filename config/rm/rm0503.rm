@@ -1,0 +1,76 @@
+# rm0503.rm - STM32U0
+# Same flash controller as RM0490.
+rm                                  0503
+
+device.flash_size_reg               0x1fff3ea0    // default of 2 chips; others override
+device.flash_pagesize               0x800         // 2 KB
+device.sram_size                    0x3000        // default of 2 chips; others override; 12 KB
+device.bootrom_base                 0x1fff0000
+device.bootrom_size                 0x6800        // 26 KB (RM0503)
+device.option_base                  0x1fff7000    // option byte area (RM0503)
+device.option_size                  0x1000        // 4 KB
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     false
+flash.type                          C0            // the flash type the code branches on
+
+flash.bank1.cr                      0x40022014    // FLASH_CR
+flash.bank1.sr                      0x40022010    // FLASH_SR
+flash.bank1.keyr                    0x40022008    // FLASH_KEYR
+flash.bank1.ar                      -
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00010000    // BSY1; todo pass2: the RM also wants CFGBSY (0x00050000)
+flash.status.ready_mask             -
+flash.status.error_mask             0x0000C3FA
+flash.status.wrperr_mask            0x00000010
+flash.status.progerr_mask           0x00000008
+flash.status.pgaerr_mask            0x00000020
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 31
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40022014
+flash.option.keyr                   0x4002200C    // FLASH_OPTKEYR
+flash.option.lock_bit               30            // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             page
+flash.erase_page.enable_bit         1             // PER
+flash.erase_page.index              3 7           // PNB
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  0x00000000
+flash.erase_page.enable_first       true
+flash.erase_page.start_bit          16            // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000002    // PER
+flash.erase_page.map                -             // not implemented yet; will be single_bank_page_map
+
+flash.program.pg_bit                0             // PG
+
+flash.mass_erase.mask               0x00000004
+
+trace.port.impl                     -             // no SWO on this core
+trace.port.base                     -
+trace.port.funnel                   -
+trace.dbgmcu.cr                     -
+trace.dbgmcu.set                    -
+trace.dbgmcu.clear                  -

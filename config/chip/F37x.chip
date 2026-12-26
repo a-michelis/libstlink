@@ -1,0 +1,5 @@
+# F37x.chip - STM32F37x device
+
+dev_type                            STM32F37x
+chip_id                             0x432         // STM32_CHIPID_F37x
+rm                                  0313          // was flash_type F0_F1_F3

@@ -1,0 +1,5 @@
+# F03x.chip - STM32F03x device
+
+dev_type                            STM32F03x
+chip_id                             0x444         // STM32_CHIPID_F0xx_SMALL
+rm                                  0091          // was flash_type F0_F1_F3

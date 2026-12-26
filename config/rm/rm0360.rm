@@ -1,0 +1,78 @@
+# rm0360.rm - STM32F030, F070
+# Same flash controller as RM0008.
+rm                                  0360
+
+device.flash_size_reg               -
+device.flash_pagesize               -
+device.sram_size                    -
+device.bootrom_base                 -
+device.bootrom_size                 -
+device.option_base                  -
+device.option_size                  -
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     -
+flash.type                          F0_F1_F3      // the flash type the code branches on
+
+flash.bank1.cr                      0x40022010    // FLASH_CR
+flash.bank1.sr                      0x4002200C    // FLASH_SR
+flash.bank1.keyr                    0x40022004    // FLASH_KEYR
+flash.bank1.ar                      0x40022014    // FLASH_AR
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00000001    // BSY
+flash.status.ready_mask             -
+flash.status.error_mask             0x00000014    // WRPRTERR, PGERR
+flash.status.wrperr_mask            0x00000010
+flash.status.progerr_mask           0x00000004
+flash.status.pgaerr_mask            -
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 7
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40022010
+flash.option.keyr                   0x40022008    // FLASH_OPTKEYR
+flash.option.lock_bit               9             // OPTWRE
+flash.option.write_enable           true
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             address
+flash.erase_page.enable_bit         1             // PER
+flash.erase_page.index              -
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  0x00000001    // PG
+flash.erase_page.enable_first       true
+flash.erase_page.start_bit          6             // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000002    // PER
+flash.erase_page.map                -             // not implemented yet; will be f1_bank_map
+
+flash.program.pg_bit                0             // PG
+
+flash.mass_erase.mask               0x00000004
+
+trace.port.impl                     -             // no SWO on this core
+trace.port.base                     -
+trace.port.funnel                   -
+trace.dbgmcu.cr                     -
+trace.dbgmcu.set                    -
+trace.dbgmcu.clear                  -
+
+# todo: no chip file; device values not known yet

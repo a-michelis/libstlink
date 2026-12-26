@@ -1,0 +1,5 @@
+# L4Px_L4Qx.chip - STM32L4Px / STM32L4Qx device
+
+dev_type                            STM32L4Px_L4Qx
+chip_id                             0x471         // STM32_CHIPID_L4PX
+rm                                  0432          // was flash_type L4

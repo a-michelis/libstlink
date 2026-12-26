@@ -73,7 +73,7 @@ static int32_t read_voltage(stlink_t *sl) {
   *         library (stlink_get_serial(), stlink_get_flash_size(), ...).
   */
 static void stlink_print_info(stlink_t *sl) {
-    const struct stlink_chipid_params *params = NULL;
+    const Chip *chip = NULL;
     if(!sl) { return; }
 
     printf("  version:    "); stlink_print_version(sl);
@@ -82,8 +82,8 @@ static void stlink_print_info(stlink_t *sl) {
     printf("  sram:       %u\n", stlink_get_sram_size(sl));
     printf("  chipid:     0x%.3x\n", stlink_get_chip_id(sl));
 
-    params = stlink_chipid_get_params(stlink_get_chip_id(sl));
-    if(params) { printf("  dev-type:   %s\n", params->dev_type); }
+    chip = chip_find(stlink_chip_table(), stlink_get_chip_id(sl));
+    if(chip) { printf("  dev-type:   %s\n", chip->dev_type); }
 
     // Print target voltage if supported
     int32_t voltage_mv = read_voltage(sl);
@@ -211,10 +211,10 @@ static int32_t print_data(int32_t ac, char **av) {
     } else if(strcmp(cmd, "--chipid") == 0) {
         printf("0x%.4x\n", stlink_get_chip_id(sl));
     } else if(strcmp(cmd, "--descr") == 0) {
-        const struct stlink_chipid_params *params = stlink_chipid_get_params(stlink_get_chip_id(sl));
+        const Chip *chip = chip_find(stlink_chip_table(), stlink_get_chip_id(sl));
 
-        if(params != NULL) {
-            printf("%s\n", params->dev_type);
+        if(chip != NULL) {
+            printf("%s\n", chip->dev_type);
         } else {
             ret = -1;
         }

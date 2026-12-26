@@ -1,0 +1,11 @@
+# F09x.chip - STM32F09x device
+
+dev_type                            STM32F09x
+chip_id                             0x442         // STM32_CHIPID_F09x
+rm                                  0091          // was flash_type F0_F1_F3
+
+# overrides of the RM values for this chip
+rm.device.flash_pagesize            0x800         // 2 KB
+rm.device.sram_size                 0x8000        // 32 KB
+rm.device.bootrom_base              0x1fffd800
+rm.device.bootrom_size              0x2000        // 8 KB

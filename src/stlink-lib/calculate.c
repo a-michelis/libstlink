@@ -67,8 +67,8 @@ uint32_t calculate_F4_sectornum(uint32_t flashaddr) {
   * @param  flashaddr address inside the flash
   * @retval sector number
   * @note   Sectors 0 to 3 have 16 KiB, sector 4 64 KiB and the following ones
-  *         128 KiB. With two banks (CHIP_F_HAS_DUAL_BANK set in
-  *         stlink_t::chip_flags) bank 2 starts at half the flash size with
+  *         128 KiB. With two banks (stlink_t::rm.device.dualbank
+  *         set) bank 2 starts at half the flash size with
   *         sector 12, also when bank 1 ends with sector 7 on 1 MiB devices.
   */
 uint32_t calculate_F4_device_sectornum(stlink_t *sl, uint32_t flashaddr) {
@@ -77,7 +77,7 @@ uint32_t calculate_F4_device_sectornum(stlink_t *sl, uint32_t flashaddr) {
     flashaddr &= ~STM32_FLASH_BASE; // page now holding the actual flash address
 
     // Dual-bank flash: bank 2 starts at half the flash size with sector 12
-    if((sl->chip_flags & CHIP_F_HAS_DUAL_BANK) && flashaddr >= banksize) {
+    if(sl->rm.device.dualbank && flashaddr >= banksize) {
         return (12 + sector_from_offset(flashaddr - banksize, 0x4000));
     }
 
@@ -104,13 +104,13 @@ uint32_t calculate_F7_sectornum(uint32_t flashaddr) {
   * @retval sector number
   * @note   Single-bank layout: sectors 0 to 3 have 32 KiB, sector 4 128 KiB and
   *         the following ones 256 KiB. F76x/F77x in dual-bank mode
-  *         (CHIP_F_HAS_DUAL_BANK set in stlink_t::chip_flags) have the layout
+  *         (stlink_t::rm.device.dualbank set) have the layout
   *         of STM32F4 with two banks: two banks of half the flash size, sectors
   *         0 to 3 of each bank have 16 KiB, sector 4 64 KiB and the following
   *         ones 128 KiB; bank 2 starts with sector 12.
   */
 uint32_t calculate_F7_device_sectornum(stlink_t *sl, uint32_t flashaddr) {
-    if(sl->chip_flags & CHIP_F_HAS_DUAL_BANK) {
+    if(sl->rm.device.dualbank) {
         return (calculate_F4_device_sectornum(sl, flashaddr));
     }
 
@@ -126,20 +126,20 @@ uint32_t calculate_F7_device_sectornum(stlink_t *sl, uint32_t flashaddr) {
   * @note   The base address of the bank (STM32_FLASH_BASE for BANK_1,
   *         STM32_H7_FLASH_BANK2_BASE otherwise) is masked out of @p flashaddr,
   *         the remaining offset is divided by the sector size
-  *         (stlink_t::flash_pgsz).
-  * @note   A sector size of 0 (stlink_t::flash_pgsz set to 0 in the structure)
+  *         (stlink_t::rm.device.flash_pagesize).
+  * @note   A sector size of 0 (stlink_t::rm.device.flash_pagesize set to 0 in the structure)
   *         is logged as an error and gives 0 instead of a division by 0. The
   *         library checks the page size before (stlink_erase_flash_page()).
   */
 uint32_t calculate_H7_sectornum(stlink_t *sl, uint32_t flashaddr, uint32_t bank) {
-    if(sl->flash_pgsz == 0) {
+    if(sl->rm.device.flash_pagesize == 0) {
         ELOG("Flash sector size unknown\n");
         return (0);
     }
 
     // sector holding the flash address
     flashaddr &= ~((bank == BANK_1) ? STM32_FLASH_BASE : STM32_H7_FLASH_BANK2_BASE);
-    return (flashaddr / sl->flash_pgsz);
+    return (flashaddr / sl->rm.device.flash_pagesize);
 }
 
 /**
@@ -206,7 +206,7 @@ int32_t calculate_L4_device_page(stlink_t *sl, uint32_t flashaddr, uint32_t *pag
     bool dual_bank;
     int32_t ret;
 
-    if(sl->flash_pgsz == 0) {
+    if(sl->rm.device.flash_pagesize == 0) {
         ELOG("Flash page size unknown\n");
         *page = 0;
         return (-1);
@@ -222,7 +222,7 @@ int32_t calculate_L4_device_page(stlink_t *sl, uint32_t flashaddr, uint32_t *pag
 
     // For 1MB chips without the dual-bank option set, the page address will
     // overflow into the BKER bit, which gives us the correct bank:page value.
-    *page = bker | flashaddr / sl->flash_pgsz;
+    *page = bker | flashaddr / sl->rm.device.flash_pagesize;
     return (ret);
 }
 

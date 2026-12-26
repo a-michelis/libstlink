@@ -58,7 +58,7 @@
  *  - option bytes of STM32WB/WL and L5: after a flash error of a word the
  *    programming is not started and the error is returned
  *  - STM32H7: a failed block write ends stlink_flashloader_write()
- *  - with the chip descriptions of config/chips: the option byte word of
+ *  - with the chip descriptions of config/chip: the option byte word of
  *    STM32F7, the option register of STM32F401xB/C, F410, F412 and F413, the
  *    flash loader of every chip description (independent of the core id), the
  *    page size of STM32L5 and G47x/G48x in single-bank and dual-bank mode, the
@@ -114,6 +114,7 @@
 
 #include "stlink_error_internal.h"
 #include "test_util.h"
+#include "test_rm.h"
 
 
 /* === Private Defines === */
@@ -140,7 +141,7 @@
 #define ERASED      0xa5U         // SRAM content before a test
 
 #define GUARD_SECONDS 30          // a check that takes longer is taken as an endless loop
-#define MAX_CHIPS     256         // chip descriptions in TEST_CHIPS_DIR
+#define MAX_CHIPS     256         // chips of the chip table loaded from TEST_CONFIG_DIR
 #define MAX_LOADER    512         // bytes of a flash loader compared
 #define MAX_REG_WRITES 64         // register writes recorded by the mock
 #define MAX_REG_READS  4          // register values the mock returns
@@ -826,27 +827,27 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
     sl->version.jtag_api = STLINK_JTAG_API_V2;
     sl->version.flags = STLINK_F_HAS_NRST;
     sl->chip_id = STM32_CHIPID_L45x_L46x;
-    sl->flash_type = STM32_FLASH_TYPE_L4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_L4);
     sl->flash_base = FL_BASE;
     sl->flash_size = FL_SIZE;
-    sl->flash_pgsz = FL_PGSZ;
+    sl->rm.device.flash_pagesize = FL_PGSZ;
     sl->sram_base = SR_BASE;
-    sl->sram_size = SR_SIZE;
-    sl->otp_base = OTP_BASE;
-    sl->otp_size = OTP_SIZE;
-    sl->option_base = OB_BASE;
-    sl->option_size = OB_SIZE;
+    sl->rm.device.sram_size = SR_SIZE;
+    sl->rm.device.otp_base = OTP_BASE;
+    sl->rm.device.otp_size = OTP_SIZE;
+    sl->rm.device.option_base = OB_BASE;
+    sl->rm.device.option_size = OB_SIZE;
 
     if(open_family != NULL) {
-        sl->flash_type = open_family->type;
+        test_set_flash_type(sl, open_family->type);
         sl->chip_id = open_family->chip_id;
-        sl->option_base = open_family->base;
-        sl->option_size = open_family->size;
+        sl->rm.device.option_base = open_family->base;
+        sl->rm.device.option_size = open_family->size;
     }
 
     if(open_from_chip) {
         // st-flash has loaded the chip descriptions it found, which depends on the build type
-        stlink_init(TEST_CHIPS_DIR);
+        stlink_init(TEST_CONFIG_DIR);
 
         if(stlink_load_device_params(sl) != 0) {
             free(sl);
@@ -859,29 +860,29 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
 
 /**
   * @brief  Private Helper Function
-  *         Set up the emulated target as a device of config/chips.
+  *         Set up the emulated target as a device of config/chip.
   * @param  chip_id  Device id of the chip description
   * @param  flash_kb Flash size in KiB that the flash size register reads
   * @retval The chip description, NULL if there is none for @p chip_id
   * @note   The flash size register of the STM32L45x (REG_FSIZE) reads its own
-  *         value. The chip descriptions of the source tree (TEST_CHIPS_DIR) are
+  *         value. The chip descriptions of the source tree (TEST_CONFIG_DIR) are
   *         loaded again with every call.
   */
-static const struct stlink_chipid_params *chip_setup(uint32_t chip_id, uint32_t flash_kb) {
-    const struct stlink_chipid_params *params;
+static const Chip *chip_setup(uint32_t chip_id, uint32_t flash_kb) {
+    const Chip *chip;
 
-    stlink_init(TEST_CHIPS_DIR);
-    params = stlink_chipid_get_params(chip_id);
+    stlink_init(TEST_CONFIG_DIR);
+    chip = chip_find(stlink_chip_table(), chip_id);
     mock_setup();
 
-    if(params != NULL) {
+    if(chip != NULL) {
         mt.idcode = chip_id;
-        mt.reg_read_addr[0] = params->flash_size_reg & ~3U;
-        mt.reg_read_val[0] = (params->flash_size_reg & 2) ? (flash_kb << 16) : flash_kb;
+        mt.reg_read_addr[0] = chip->rm.device.flash_size_reg & ~3U;
+        mt.reg_read_val[0] = (chip->rm.device.flash_size_reg & 2) ? (flash_kb << 16) : flash_kb;
         mt.n_reg_reads = 1;
     }
 
-    return (params);
+    return (chip);
 }
 
 /**
@@ -1568,9 +1569,9 @@ static stlink_t *open_without_pagesize(void) {
     sl = __wrap_stlink_open_usb(UDEBUG, CONNECT_NORMAL, NULL, 0);
 
     if(sl != NULL) {
-        sl->flash_type = STM32_FLASH_TYPE_UNKNOWN;
+        test_set_flash_type(sl, STM32_FLASH_TYPE_UNKNOWN);
         sl->flash_size = 0;
-        sl->flash_pgsz = 0;
+        sl->rm.device.flash_pagesize = 0;
     }
 
     return (sl);
@@ -1614,7 +1615,7 @@ static void check_pgsz0_flash(void) {
     CHECK(sl != NULL);
     if(sl == NULL) { return; }
 
-    sl->flash_pgsz = 0;
+    sl->rm.device.flash_pagesize = 0;
     stlink_clear_error(sl);
     CHECK(stlink_check_address_alignment(sl, FL_BASE + FL_PGSZ) == -1);
     CHECK(stlink_last_error(sl) == STLINK_ERR_PARAM);
@@ -1625,7 +1626,7 @@ static void check_pgsz0_flash(void) {
     CHECK(mt.l4_cr_writes == 0);
 
     // STM32F0/F1/F3 step through the data by pages
-    sl->flash_type = STM32_FLASH_TYPE_F0_F1_F3;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F0_F1_F3);
     memset(&fl, 0, sizeof(fl));
     fl.loader_addr = SR_BASE;
     fl.buf_addr = SR_BASE + 0x100;
@@ -1650,7 +1651,7 @@ static void check_pgsz0_division(void) {
     CHECK(sl != NULL);
     if(sl == NULL) { return; }
 
-    sl->flash_pgsz = 0;
+    sl->rm.device.flash_pagesize = 0;
     CHECK(calculate_L4_page(sl, FL_BASE + 0x1000) == 0);
     CHECK(calculate_H7_sectornum(sl, FL_BASE + 0x40000, BANK_1) == 0);
 
@@ -1659,9 +1660,9 @@ static void check_pgsz0_division(void) {
     CHECK(stlink_last_error(sl) == STLINK_ERR_PARAM);
     CHECK(mt.l4_cr_writes == 0);
 
-    sl->flash_type = STM32_FLASH_TYPE_H7;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_H7);
     CHECK(stlink_erase_flash_page(sl, FL_BASE) == -1);
-    sl->flash_type = STM32_FLASH_TYPE_G0;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_G0);
     CHECK(stlink_erase_flash_page(sl, FL_BASE) == -1);
     stlink_close(sl);
 }
@@ -1709,29 +1710,38 @@ static void check_fcheck_unaligned(void) {
   * @retval None
   */
 static void check_pgsz0_chip_file(void) {
-    char chips[80];
+    char config[80], dir[96];
     FILE *f;
     stlink_t *sl;
 
-    snprintf(chips, sizeof(chips), "%s/chips", tmp_dir);
-    CHECK(mkdir(chips, 0700) == 0);
-    f = fopen(tmp_path("chips/no_pagesize.chip"), "w");
+    snprintf(config, sizeof(config), "%s/config", tmp_dir);
+    CHECK(mkdir(config, 0700) == 0);
+    snprintf(dir, sizeof(dir), "%s/rm", config);
+    CHECK(mkdir(dir, 0700) == 0);
+    snprintf(dir, sizeof(dir), "%s/chip", config);
+    CHECK(mkdir(dir, 0700) == 0);
+
+    f = fopen(tmp_path("config/rm/no_pagesize.rm"), "w");
     CHECK(f != NULL);
     if(f == NULL) { return; }
-    fprintf(f, "dev_type STM32L45x_L46x without flash_pagesize\n"
-               "chip_id 0x462\n"
-               "flash_type L4\n"
-               "flash_size_reg 0x1fff75e0\n"
-               "sram_size 0x8000\n"
-               "bootrom_base 0x1fff0000\n"
-               "bootrom_size 0x7000\n"
-               "option_base 0x0\n"
-               "option_size 0x0\n"
-               "flags none\n"
-               "otp_base 0x1fff7000\n"
-               "otp_size 0x400\n");
+    fprintf(f, "# an RM without flash page size\n"
+               "rm 9462\n"
+               "flash.type L4\n"
+               "device.flash_size_reg 0x1fff75e0\n"
+               "device.sram_size 0x8000\n"
+               "device.bootrom_base 0x1fff0000\n"
+               "device.bootrom_size 0x7000\n"
+               "device.otp_base 0x1fff7000\n"
+               "device.otp_size 0x400\n");
     fclose(f);
-    stlink_init(chips);
+    f = fopen(tmp_path("config/chip/no_pagesize.chip"), "w");
+    CHECK(f != NULL);
+    if(f == NULL) { return; }
+    fprintf(f, "dev_type STM32L45x_no_pagesize\n"
+               "chip_id 0x462\n"
+               "rm 9462\n");
+    fclose(f);
+    stlink_init(config);
 
     mock_setup();
     sl = calloc(1, sizeof(stlink_t));
@@ -1741,12 +1751,17 @@ static void check_pgsz0_chip_file(void) {
     sl->backend = &mock_backend;
     CHECK(stlink_load_device_params(sl) == 0);
     CHECK(sl->chip_id == 0x462);
-    CHECK(sl->flash_type == STM32_FLASH_TYPE_UNKNOWN);
+    CHECK(sl->rm.flash.type == STM32_FLASH_TYPE_UNKNOWN);
     CHECK(sl->flash_size == 0);
     free(sl);
 
-    remove(tmp_path("chips/no_pagesize.chip"));
-    rmdir(chips);
+    remove(tmp_path("config/rm/no_pagesize.rm"));
+    remove(tmp_path("config/chip/no_pagesize.chip"));
+    snprintf(dir, sizeof(dir), "%s/rm", config);
+    rmdir(dir);
+    snprintf(dir, sizeof(dir), "%s/chip", config);
+    rmdir(dir);
+    rmdir(config);
 }
 
 /**
@@ -2122,7 +2137,7 @@ static void check_optr_written(const struct optr_family *o, uint32_t value, cons
   * @retval None
   * @note   stlink_write_option_control_register32() wrote another value on
   *         STM32L5/U3/U5 (e.g. 0xfff88aaa for 0x1feff8aa), and
-  *         stlink_read_option_bytes32() read the word at stlink_t::option_base
+  *         stlink_read_option_bytes32() read the word at stlink_t::rm.device.option_base
   *         on STM32U0 instead of FLASH_OPTR, which the write functions program.
   *         The mock reads FLASH_OPTR as the last value written to it.
   */
@@ -2288,8 +2303,8 @@ static void check_f7_optcr_read(void) {
         } else if(f7_api == 1) {
             ret = stlink_write_option_bytes_boot_add32(sl, word);
         } else {
-            sl->option_base = STM32_FLASH_F7_OPTCR;
-            sl->option_size = 8;
+            sl->rm.device.option_base = STM32_FLASH_F7_OPTCR;
+            sl->rm.device.option_size = 8;
             ret = write_ob_words(sl, STM32_FLASH_F7_OPTCR1, &word, 4);
         }
 
@@ -2681,16 +2696,16 @@ static void check_f7_option_word(void) {
     static const uint32_t ids[] = {STM32_CHIPID_F7, STM32_CHIPID_F72xxx, STM32_CHIPID_F76xxx};
 
     for(uint32_t k = 0; k < sizeof(ids) / sizeof(ids[0]); k++) {
-        const struct stlink_chipid_params *params = chip_setup(ids[k], 1024);
+        const Chip *chip = chip_setup(ids[k], 1024);
         uint32_t val = 0;
         stlink_t *sl;
 
-        CHECK(params != NULL);
-        if(params == NULL) { continue; }
+        CHECK(chip != NULL);
+        if(chip == NULL) { continue; }
 
-        mt.reg_read_addr[1] = params->option_base;
+        mt.reg_read_addr[1] = chip->rm.device.option_base;
         mt.reg_read_val[1] = 0x5500aaffU;
-        mt.reg_read_addr[2] = params->option_base + 0x1c;
+        mt.reg_read_addr[2] = chip->rm.device.option_base + 0x1c;
         mt.reg_read_val[2] = 0x12345678U;
         mt.n_reg_reads = 3;
         sl = open_chip();
@@ -2701,7 +2716,7 @@ static void check_f7_option_word(void) {
 
         if(val != 0x5500aaffU) {
             fprintf(stderr, "  %s: stlink_read_option_bytes32() read %#010x, the word at %#010x is 0x5500aaff\n",
-                    params->dev_type, val, params->option_base);
+                    chip->dev_type, val, chip->rm.device.option_base);
         }
 
         CHECK(val == 0x5500aaffU);
@@ -2725,14 +2740,14 @@ static void check_f4_option_register(void) {
     const uint32_t value = 0x0fffaae4U;
 
     for(uint32_t k = 0; k < sizeof(ids) / sizeof(ids[0]); k++) {
-        const struct stlink_chipid_params *params = chip_setup(ids[k], 256);
+        const Chip *chip = chip_setup(ids[k], 256);
         int32_t failures_before = failures;
         uint32_t val = 0;
         char args[64];
         stlink_t *sl;
 
-        CHECK(params != NULL);
-        if(params == NULL) { continue; }
+        CHECK(chip != NULL);
+        if(chip == NULL) { continue; }
 
         mt.opt_reg = STM32_FLASH_F4_OPTCR;
         mt.opt_reg_val = optcr;
@@ -2758,48 +2773,25 @@ static void check_f4_option_register(void) {
         val = 0;
         CHECK(find_reg_write(STM32_FLASH_F4_OPTCR, &val) && val == (value | (1U << STM32_FLASH_F4_OPTCR_START)));
 
-        if(failures != failures_before) { fprintf(stderr, "  %s (chip id %#x)\n", params->dev_type, ids[k]); }
+        if(failures != failures_before) { fprintf(stderr, "  %s (chip id %#x)\n", chip->dev_type, ids[k]); }
     }
 }
 
 /**
   * @brief  Private Helper Function
-  *         Read the device ids of the chip descriptions in TEST_CHIPS_DIR.
+  *         The chip ids of the chip table loaded from TEST_CONFIG_DIR (stlink_init()).
   * @param  ids Receives the ids
   * @param  max Size of @p ids
-  * @retval Number of ids, 0 if the directory cannot be read
+  * @retval Number of ids
   * @note   The id 0 (unknown device) is left out.
   */
 static uint32_t list_chip_ids(uint32_t *ids, uint32_t max) {
-    DIR *d = opendir(TEST_CHIPS_DIR);
-    struct dirent *e;
+    const ChipTable *t = stlink_chip_table();
     uint32_t n = 0;
 
-    if(d == NULL) { return (0); }
-
-    while((e = readdir(d)) != NULL && n < max) {
-        size_t len = strlen(e->d_name);
-        char path[512];
-        char line[256];
-        FILE *f;
-
-        if(len < 5 || strcmp(e->d_name + len - 5, ".chip") != 0) { continue; }
-
-        snprintf(path, sizeof(path), "%s/%s", TEST_CHIPS_DIR, e->d_name);
-        f = fopen(path, "r");
-
-        if(f == NULL) { continue; }
-
-        while(fgets(line, sizeof(line), f) != NULL) {
-            uint32_t id = 0;
-
-            if(sscanf(line, "chip_id %i", (int *) &id) == 1 && id != 0) { ids[n++] = id; }
-        }
-
-        fclose(f);
+    for(size_t i = 0; i < t->count && n < max; i++) {
+        if(t->chip[i].chip_id != 0) { ids[n++] = t->chip[i].chip_id; }
     }
-
-    closedir(d);
     return (n);
 }
 
@@ -2847,7 +2839,7 @@ static int32_t select_loader(stlink_t *sl, uint32_t chip_id, enum stm32_flash_ty
 
     memset(mt.sram, ERASED, MAX_LOADER);
     sl->chip_id = chip_id;
-    sl->flash_type = type;
+    test_set_flash_type(sl, type);
     sl->core_id = core_id;
     *size = 0;
     ret = stlink_flash_loader_write_to_sram(sl, &addr, size);
@@ -2858,7 +2850,7 @@ static int32_t select_loader(stlink_t *sl, uint32_t chip_id, enum stm32_flash_ty
 /**
   * @brief  Private Helper Function
   *         stlink_flash_loader_write_to_sram(): every chip description in
-  *         config/chips whose device is programmed with a flash loader gets
+  *         config/chip whose device is programmed with a flash loader gets
   *         one, and the same one for every core id; a device that is in none
   *         of the chip id lists gets the loader by its core id.
   * @retval None
@@ -2877,7 +2869,7 @@ static void check_loader_selection(void) {
     uint32_t n, with_loader = 0, differ = 0;
     stlink_t *sl;
 
-    stlink_init(TEST_CHIPS_DIR);
+    stlink_init(TEST_CONFIG_DIR);
     n = list_chip_ids(ids, MAX_CHIPS);
     CHECK(n > 0);
 
@@ -2887,19 +2879,19 @@ static void check_loader_selection(void) {
     if(sl == NULL) { return; }
 
     for(uint32_t i = 0; i < n; i++) {
-        const struct stlink_chipid_params *params = stlink_chipid_get_params(ids[i]);
+        const Chip *chip = chip_find(stlink_chip_table(), ids[i]);
         bool same = true;
 
-        CHECK(params != NULL && ids[i] != other_id);
-        if(params == NULL || !uses_flash_loader(params->flash_type)) { continue; }
+        CHECK(chip != NULL && ids[i] != other_id);
+        if(chip == NULL || !uses_flash_loader(chip->rm.flash.type)) { continue; }
 
         with_loader++;
 
         for(uint32_t k = 0; k < sizeof(core_ids) / sizeof(core_ids[0]); k++) {
-            int32_t ret = select_loader(sl, ids[i], params->flash_type, core_ids[k], loader[k], &size[k]);
+            int32_t ret = select_loader(sl, ids[i], chip->rm.flash.type, core_ids[k], loader[k], &size[k]);
 
             if(ret != 0 || size[k] == 0 || size[k] % 4 != 0 || size[k] > MAX_LOADER) {
-                fprintf(stderr, "  %s (chip id %#x): no flash loader with the core id %#010x\n", params->dev_type,
+                fprintf(stderr, "  %s (chip id %#x): no flash loader with the core id %#010x\n", chip->dev_type,
                         ids[i], core_ids[k]);
                 failures++;
             }
@@ -2910,7 +2902,7 @@ static void check_loader_selection(void) {
         if(!same) {
             differ++;
             fprintf(stderr, "  %s (chip id %#x): the flash loader depends on the core id (%u, %u, %u bytes)\n",
-                    params->dev_type, ids[i], size[0], size[1], size[2]);
+                    chip->dev_type, ids[i], size[0], size[1], size[2]);
         }
     }
 
@@ -2951,7 +2943,7 @@ static uint32_t chip_page_size(uint32_t chip_id, uint32_t flash_kb, uint32_t opt
     sl = open_chip();
 
     if(sl != NULL) {
-        pgsz = sl->flash_pgsz;
+        pgsz = sl->rm.device.flash_pagesize;
         stlink_close(sl);
     }
 
@@ -2991,7 +2983,7 @@ static void check_bank_mode_page_size(void) {
 
 /**
   * @brief  Private Helper Function
-  *         Memory sizes and addresses of chip descriptions in config/chips.
+  *         Memory sizes and addresses of chip descriptions in config/chip.
   * @retval None
   * @note   STM32F76x/F77x had the address of the flash on the ITCM interface
   *         as system memory, STM32F72x/F73x the system memory and the option
@@ -3119,7 +3111,7 @@ static void check_read_failures(void) {
         {"L0", STM32_FLASH_L0_REGS_ADDR + FLASH_PECR_OFF, STM32_FLASH_L0_REGS_ADDR + FLASH_SR_OFF},
     };
     uint32_t word = 0x00a100a3U;
-    const struct stlink_chipid_params *params;
+    const Chip *chip;
     stlink_t *sl;
 
     // option bytes: fail the read k of the register and all reads after it
@@ -3190,15 +3182,15 @@ static void check_read_failures(void) {
     }
 
     // the flash size register: the size is 0, the other parameters of the device are set
-    params = chip_setup(STM32_CHIPID_F4, 1024);
-    CHECK(params != NULL);
-    if(params == NULL) { return; }
-    mt.fail_read_addr = params->flash_size_reg & ~3U;
+    chip = chip_setup(STM32_CHIPID_F4, 1024);
+    CHECK(chip != NULL);
+    if(chip == NULL) { return; }
+    mt.fail_read_addr = chip->rm.device.flash_size_reg & ~3U;
     sl = open_chip();
     CHECK(sl != NULL);
     if(sl == NULL) { return; }
-    CHECK(sl->flash_size == 0 && sl->flash_type == STM32_FLASH_TYPE_F2_F4 && sl->flash_pgsz == params->flash_pagesize);
-    CHECK(sl->option_base == params->option_base);
+    CHECK(sl->flash_size == 0 && sl->rm.flash.type == STM32_FLASH_TYPE_F2_F4 && sl->rm.device.flash_pagesize == chip->rm.device.flash_pagesize);
+    CHECK(sl->rm.device.option_base == chip->rm.device.option_base);
     stlink_close(sl);
 }
 
@@ -3601,8 +3593,8 @@ static void check_gx_bank_mode_read(void) {
             if(sl == NULL) { return; }
 
             sl->chip_id = dev[d].chip_id;
-            sl->flash_type = dev[d].type;
-            sl->chip_flags = CHIP_F_HAS_DUAL_BANK;
+            test_set_flash_type(sl, dev[d].type);
+            sl->rm.device.dualbank = true;
             sl->flash_size = 256 * 1024;
             mt.reg_read_addr[0] = STM32_FLASH_Gx_OPTR;
             mt.reg_read_val[0] = optr;
@@ -3638,7 +3630,7 @@ static void check_bank2_pg_l4_optr_f0_lock(void) {
     CHECK(sl != NULL);
     if(sl == NULL) { return; }
 
-    sl->flash_type = STM32_FLASH_TYPE_F1_XL;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F1_XL);
     sl->chip_id = STM32_CHIPID_F1_XLD;
     mt.opt_reg = FLASH_CR2; // reads as written
     mt.opt_reg_val = 1U << FLASH_CR_PG;
@@ -3688,7 +3680,7 @@ static void check_f7_option_size(void) {
         CHECK(sl != NULL);
         if(sl == NULL) { return; }
 
-        sl->option_size = size;
+        sl->rm.device.option_size = size;
         mt.fail_read_addr = f->base; // counts the reads of the first word
         mt.fail_read_skip = UINT32_MAX;
         stlink_clear_error(sl);

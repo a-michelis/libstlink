@@ -1,0 +1,8 @@
+# U375_U385.chip - STM32U375 / STM32U385 device
+
+dev_type                            STM32U375_U385
+chip_id                             0x454         // STM32_CHIPID_U375_U385
+rm                                  0487          // was flash_type U3
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x40000       // 256 KB

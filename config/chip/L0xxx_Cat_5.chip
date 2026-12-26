@@ -1,0 +1,9 @@
+# L0xxx_Cat_5.chip - STM32L0xxx (Cat.5) device (L010xB / L071x / L081x / L073x / L083x)
+
+dev_type                            STM32L0xxx_Cat_5
+chip_id                             0x447         // STM32_CHIPID_L0_CAT5
+rm                                  0451          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x5000        // 20 KB
+rm.device.dualbank                  true

@@ -1,0 +1,77 @@
+# rm0368.rm - STM32F401
+rm                                  0368
+
+device.flash_size_reg               0x1fff7a22
+device.flash_pagesize               0x4000        // 16 KB
+device.sram_size                    0x10000       // default of 2 chips; others override; 64 KB
+device.bootrom_base                 0x1fff0000
+device.bootrom_size                 0x7800        // 30 KB
+device.option_base                  0x40023c14    // default of 2 chips; others override; STM32_OPTION_BYTES_BASE_F4
+device.option_size                  0x4           // 4 B
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     false
+flash.type                          F2_F4         // the flash type the code branches on
+
+flash.bank1.cr                      0x40023C10    // FLASH_CR
+flash.bank1.sr                      0x40023C0C    // FLASH_SR
+flash.bank1.keyr                    0x40023C04    // FLASH_KEYR
+flash.bank1.ar                      -
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00010000    // BSY
+flash.status.ready_mask             -
+flash.status.error_mask             0x000000F2    // OPERR, WRPERR, PGAERR, PGPERR, PGSERR
+flash.status.wrperr_mask            0x00000010
+flash.status.progerr_mask           -
+flash.status.pgaerr_mask            0x00000020
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 31
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40023C14
+flash.option.keyr                   0x40023C08    // FLASH_OPTKEYR
+flash.option.lock_bit               0             // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             sector
+flash.erase_page.enable_bit         1             // SER
+flash.erase_page.index              3 5           // SNB
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  0x00000000
+flash.erase_page.enable_first       false
+flash.erase_page.start_bit          16            // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000000
+flash.erase_page.map                -             // not implemented yet; will be f4_sector_map
+
+flash.program.pg_bit                0             // PG
+
+flash.mass_erase.mask               0x00000004
+
+trace.port.impl                     -             // not implemented yet; will be tpiu
+trace.port.base                     0xE0040000    // TPIU
+trace.port.funnel                   -
+trace.dbgmcu.cr                     0xE0042004    // DBGMCU_CR
+trace.dbgmcu.set                    0x00000027    // SLEEP, STOP, STANDBY, TRACE_IOEN, async
+trace.dbgmcu.clear                  0x000000C0    // TRACE_MODE
+
+# todo: PSIZE is never set for an erase; the RM requires it (pass2, unclear)

@@ -57,7 +57,7 @@ enum stlink_error {
     STLINK_ERR_FLASH = 4,       ///< the flash controller reported an error (error flags in the flash status
                                 ///< register), or the flash loader did not program all data
     STLINK_ERR_UNSUPPORTED = 5, ///< not supported by the backend or by the ST-LINK firmware, or a chip id that is
-                                ///< not in the chip database
+                                ///< not in the chip table
     STLINK_ERR_PARAM = 6,       ///< invalid parameter: address range outside the flash, OTP or option byte area,
                                 ///< unaligned address or length, unknown reset type, register index out of range,
                                 ///< buffer too small

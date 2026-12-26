@@ -29,6 +29,7 @@
 #include <stlink.h>
 
 #include "test_util.h"
+#include "test_rm.h"
 
 
 /* === Private Defines === */
@@ -51,19 +52,20 @@
 static void fill_handle(stlink_t *sl) {
     sl->chip_id = 0x413;
     sl->core_id = 0x2ba01477;
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);
     sl->flash_base = 0x08000000;
     sl->flash_size = 0x100000;
-    sl->flash_pgsz = 0x4000;
+    sl->rm.device.flash_pagesize = 0x4000;
     sl->sram_base = 0x20000000;
-    sl->sram_size = 0x30000;
-    sl->sys_base = 0x1fff0000;
-    sl->sys_size = 0x7800;
-    sl->option_base = 0x40023c14;
-    sl->option_size = 4;
-    sl->otp_base = 0x1fff7800;
-    sl->otp_size = 0x210;
-    sl->chip_flags = CHIP_F_HAS_DUAL_BANK | CHIP_F_HAS_SWO_TRACING;
+    sl->rm.device.sram_size = 0x30000;
+    sl->rm.device.bootrom_base = 0x1fff0000;
+    sl->rm.device.bootrom_size = 0x7800;
+    sl->rm.device.option_base = 0x40023c14;
+    sl->rm.device.option_size = 4;
+    sl->rm.device.otp_base = 0x1fff7800;
+    sl->rm.device.otp_size = 0x210;
+    sl->rm.device.dualbank = true;
+    sl->rm.trace.port_base = 0xE0040000;   // a trace port: SWO supported
     snprintf(sl->serial, sizeof(sl->serial), "%s", "0123456789ABCDEF01234567");
     sl->max_trace_freq = STLINK_V3_MAX_TRACE_FREQUENCY;
     sl->core_stat = TARGET_HALTED;
@@ -187,19 +189,19 @@ static void check_setters(stlink_t *sl) {
     // STM32L5/U3/U5: the flash may move to the secure alias (stlink_flash_secure_enable()),
     // whose end has to fit into 32 bit as well
     CHECK(stlink_set_flash_size(sl, 128 * 1024) == 0);
-    sl->flash_type = STM32_FLASH_TYPE_L5;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_L5);
     CHECK(stlink_set_flash_size(sl, 0xf4000000) == -1); // 0x0c000000 + size = 2^32
     CHECK(sl->flash_size == 128 * 1024);
     CHECK(stlink_set_flash_size(sl, 0xf3ffffff) == 0);  // largest size at the secure alias
     CHECK(sl->flash_size == 0xf3ffffff);
-    sl->flash_type = STM32_FLASH_TYPE_U5;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_U5);
     CHECK(stlink_set_flash_size(sl, 0xf4000000) == -1);
-    sl->flash_type = STM32_FLASH_TYPE_U3;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_U3);
     CHECK(stlink_set_flash_size(sl, 0xf4000000) == -1);
     sl->flash_base = STM32_FLASH_SECURE_BASE;           // after stlink_flash_secure_enable()
     CHECK(stlink_set_flash_size(sl, 0xf4000000) == -1);
     CHECK(stlink_set_flash_size(sl, 0xf3ffffff) == 0);
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;            // no secure alias: the current base counts
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);            // no secure alias: the current base counts
     sl->flash_base = 0x08000000;
     CHECK(stlink_set_flash_size(sl, 0xf4000000) == 0);
     CHECK(sl->flash_size == 0xf4000000);
@@ -220,22 +222,22 @@ static void check_pagesize_setter(stlink_t *sl) {
     CHECK(stlink_calculate_pagesize(sl, 0x08020000) == 0x20000);
     CHECK(stlink_get_flash_pagesize(sl) == 0x20000);
     CHECK(stlink_set_flash_pagesize(sl, pgsz) == 0);
-    CHECK(sl->flash_pgsz == 0x4000 && stlink_get_flash_pagesize(sl) == 0x4000);
+    CHECK(sl->rm.device.flash_pagesize == 0x4000 && stlink_get_flash_pagesize(sl) == 0x4000);
 
     // rejected, the page size stays unchanged
     CHECK(stlink_set_flash_pagesize(sl, 0) == -1);
-    CHECK(sl->flash_pgsz == 0x4000);
+    CHECK(sl->rm.device.flash_pagesize == 0x4000);
     CHECK(stlink_set_flash_pagesize(sl, 0xf8000000) == -1); // 0x08000000 + size = 2^32
-    CHECK(sl->flash_pgsz == 0x4000);
+    CHECK(sl->rm.device.flash_pagesize == 0x4000);
     CHECK(stlink_set_flash_pagesize(sl, UINT32_MAX) == -1);
-    CHECK(sl->flash_pgsz == 0x4000);
+    CHECK(sl->rm.device.flash_pagesize == 0x4000);
     CHECK(stlink_set_flash_pagesize(NULL, 0x800) == -1);
 
     // largest size whose end still fits into 32 bit
     CHECK(stlink_set_flash_pagesize(sl, 0xf7ffffff) == 0);
-    CHECK(sl->flash_pgsz == 0xf7ffffff);
+    CHECK(sl->rm.device.flash_pagesize == 0xf7ffffff);
     CHECK(stlink_set_flash_pagesize(sl, 0x800) == 0);
-    CHECK(sl->flash_pgsz == 0x800);
+    CHECK(sl->rm.device.flash_pagesize == 0x800);
 }
 
 /**

@@ -439,7 +439,7 @@ static uint32_t add_regions(stlink_t *sl, char *map, uint32_t first, uint32_t la
   *         follow the flash size and the bank mode of the connected chip instead
   *         of a fixed layout. Neighbouring blocks of equal size form one region.
   * @note   stlink_calculate_pagesize() stores the size of the last block in
-  *         stlink_t::flash_pgsz; the previous value is restored with
+  *         stlink_t::rm.device.flash_pagesize; the previous value is restored with
   *         stlink_set_flash_pagesize().
   */
 static void add_flash_regions(stlink_t *sl, char *map, uint32_t addr, uint32_t length) {

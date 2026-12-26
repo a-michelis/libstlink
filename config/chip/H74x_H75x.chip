@@ -1,0 +1,5 @@
+# H74x_H75x.chip - STM32H74x / STM32H75x device
+
+dev_type                            STM32H74x_H75x
+chip_id                             0x450         // STM32_CHIPID_H74xxx
+rm                                  0433          // was flash_type H7

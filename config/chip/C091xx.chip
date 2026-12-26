@@ -1,0 +1,9 @@
+# C091xx.chip - STM32_C091xx_C92xx device
+
+dev_type                            STM32_C091xx_C92xx
+chip_id                             0x44D         // STM32_CHIPID_C091xx_C92xx
+rm                                  0490          // was flash_type C0
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x9000        // 36 KB: C92xx: 30 KB + 6KB FDCAN RAM (RM490 rev. 5 2.4 FDCAN RAM)
+rm.device.bootrom_size              0x4000        // 16 KB (RM0490)

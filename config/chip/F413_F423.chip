@@ -1,0 +1,5 @@
+# F413_F423.chip - STM32F413 / STM32F423 device
+
+dev_type                            STM32F413_F423
+chip_id                             0x463         // STM32_CHIPID_F413
+rm                                  0430          // was flash_type F2_F4

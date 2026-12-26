@@ -1,0 +1,5 @@
+# F74x_F75x.chip - STM32F74x / STM32F75x device
+
+dev_type                            STM32F74x_F75x
+chip_id                             0x449         // STM32_CHIPID_F7
+rm                                  0385          // was flash_type F7

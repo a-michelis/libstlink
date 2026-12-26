@@ -1,0 +1,5 @@
+# F46x_F47x.chip - STM32F46x / STM32F47x device
+
+dev_type                            STM32F46x_F47x
+chip_id                             0x434         // STM32_CHIPID_F4_DSI
+rm                                  0386          // was flash_type F2_F4

@@ -1,0 +1,5 @@
+# U356_U366.chip - STM32U356 / STM32U366 device
+
+dev_type                            STM32U356_U366
+chip_id                             0x42b         // STM32_CHIPID_U356_U366
+rm                                  0487          // was flash_type U3

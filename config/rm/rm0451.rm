@@ -1,0 +1,78 @@
+# rm0451.rm - STM32L0x0
+rm                                  0451
+
+device.flash_size_reg               0x1ff8007c
+device.flash_pagesize               0x80          // 128 B
+device.sram_size                    0x2000        // default of 4 chips; others override; 8 KB
+device.bootrom_base                 0x1ff00000
+device.bootrom_size                 0x2000        // default of 4 chips; others override; 8 KB
+device.option_base                  0x1ff80000    // STM32_OPTION_BYTES_BASE_L0
+device.option_size                  0x20          // 32 B
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     false         // default of 4 chips; others override
+
+flash.type                          L0_L1         // the flash type the code branches on
+
+flash.bank1.cr                      0x40022004    // FLASH_PECR
+flash.bank1.sr                      0x40022018    // FLASH_SR
+flash.bank1.keyr                    0x4002200C    // FLASH_PEKEYR
+flash.bank1.ar                      -
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00000001    // BSY
+flash.status.ready_mask             -
+flash.status.error_mask             0x00032F00
+flash.status.wrperr_mask            0x00000100
+flash.status.progerr_mask           -
+flash.status.pgaerr_mask            0x00000200
+
+flash.lock.kind                     pecr
+flash.lock.key1                     0x89ABCDEF    // PEKEY1
+flash.lock.key2                     0x02030405    // PEKEY2
+flash.lock.prgkeyr                  0x40022010    // FLASH_PRGKEYR
+flash.lock.prgkey1                  0x8C9DAEBF
+flash.lock.prgkey2                  0x13141516
+flash.lock.lock_bit                 0             // PELOCK
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40022004    // FLASH_PECR
+flash.option.keyr                   0x40022014    // FLASH_OPTKEYR
+flash.option.lock_bit               2             // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be l0_l1_erase_page
+flash.erase_page.select             -
+flash.erase_page.enable_bit         -
+flash.erase_page.index              -
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  -
+flash.erase_page.enable_first       -
+flash.erase_page.start_bit          -
+flash.erase_page.command            -
+flash.erase_page.clear_after        -
+flash.erase_page.map                -
+
+flash.program.pg_bit                -
+
+flash.mass_erase.mask               -
+
+trace.port.impl                     -             // no SWO on this core
+trace.port.base                     -
+trace.port.funnel                   -
+trace.dbgmcu.cr                     -
+trace.dbgmcu.set                    -
+trace.dbgmcu.clear                  -
+
+# todo: PEKEY must only be written while PELOCK is set (pass2)

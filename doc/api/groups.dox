@@ -86,8 +86,8 @@
  */
 
 /**
- * @defgroup api_chipid Chip database
- * @brief Device parameters from the chip description files in config/chips.
+ * @defgroup api_chipid RM and chip tables
+ * @brief Device parameters from the RM files (config/rm) and the chip files (config/chip).
  */
 
 /**

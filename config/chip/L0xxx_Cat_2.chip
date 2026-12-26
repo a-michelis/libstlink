@@ -1,0 +1,8 @@
+# L0xxx_Cat_2.chip - STM32L0xxx (Cat.2) device (L010x6 / L031x / L041x)
+
+dev_type                            STM32L0xxx_Cat_2
+chip_id                             0x425         // STM32_CHIPID_L0_CAT2
+rm                                  0451          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.bootrom_size              0x1000        // 4 KB

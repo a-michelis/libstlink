@@ -1,0 +1,8 @@
+# L4Rx.chip - STM32L4Rx device
+
+dev_type                            STM32L4Rx
+chip_id                             0x470         // STM32_CHIPID_L4Rx
+rm                                  0432          // was flash_type L4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xa0000       // 640 KB

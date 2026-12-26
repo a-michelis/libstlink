@@ -1,0 +1,5 @@
+# F410.chip - STM32F410 device
+
+dev_type                            STM32F410
+chip_id                             0x458         // STM32_CHIPID_F410
+rm                                  0401          // was flash_type F2_F4

@@ -1,0 +1,8 @@
+# C59x_C5Ax.chip - STM32C59x / STM32C5Ax device
+
+dev_type                            STM32C59x_C5Ax
+chip_id                             0x45a         // STM32_CHIPID_C59x_C5Ax
+rm                                  0522          // was flash_type C5
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x40000       // 256 KB

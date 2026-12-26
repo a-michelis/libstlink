@@ -1,0 +1,8 @@
+# F05x.chip - STM32F05x device
+
+dev_type                            STM32F05x
+chip_id                             0x440         // STM32_CHIPID_F0
+rm                                  0091          // was flash_type F0_F1_F3
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x2000        // 8 KB

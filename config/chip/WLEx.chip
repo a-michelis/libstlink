@@ -1,0 +1,5 @@
+# WLEx.chip - STM32WLEx device
+
+dev_type                            STM32WLEx
+chip_id                             0x497         // STM32_CHIPID_WLE
+rm                                  0461          // was flash_type WB_WL

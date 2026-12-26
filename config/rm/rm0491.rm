@@ -1,0 +1,77 @@
+# rm0491.rm - BlueNRG-LPS
+rm                                  0491
+
+device.flash_size_reg               -
+device.flash_pagesize               -
+device.sram_size                    -
+device.bootrom_base                 -
+device.bootrom_size                 -
+device.option_base                  -
+device.option_size                  -
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     -
+flash.type                          WB0           // the flash type the code branches on
+
+flash.bank1.cr                      -             // no control register; FLASH_COMMAND (0x40001000) for the future wb0_erase_page
+flash.bank1.sr                      0x40001010    // FLASH_IRQRAW
+flash.bank1.keyr                    -
+flash.bank1.ar                      0x40001018    // FLASH_ADDRESS
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              -
+flash.status.ready_mask             0x00000001    // CMDDONE
+flash.status.error_mask             0x0000000C    // CMDERR, ILLCMD
+flash.status.wrperr_mask            -
+flash.status.progerr_mask           -
+flash.status.pgaerr_mask            -
+
+flash.lock.kind                     none
+flash.lock.key1                     -
+flash.lock.key2                     -
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 -
+flash.lock.per_bank                 -
+
+flash.option.cr                     -
+flash.option.keyr                   -
+flash.option.lock_bit               -
+flash.option.write_enable           -
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be wb0_erase_page
+flash.erase_page.select             -
+flash.erase_page.enable_bit         -
+flash.erase_page.index              -
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  -
+flash.erase_page.enable_first       -
+flash.erase_page.start_bit          -
+flash.erase_page.command            0x11          // ERASE_PAGE
+flash.erase_page.clear_after        -
+flash.erase_page.map                -
+
+flash.program.pg_bit                -
+
+flash.mass_erase.mask               -
+
+trace.port.impl                     -             // no SWO on this core
+trace.port.base                     -
+trace.port.funnel                   -
+trace.dbgmcu.cr                     -
+trace.dbgmcu.set                    -
+trace.dbgmcu.clear                  -
+
+# todo: no chip file; device values not known yet

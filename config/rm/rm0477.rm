@@ -1,0 +1,80 @@
+# rm0477.rm - STM32H7Rx/7Sx
+rm                                  0477
+
+device.flash_size_reg               -
+device.flash_pagesize               -
+device.sram_size                    -
+device.bootrom_base                 -
+device.bootrom_size                 -
+device.option_base                  -
+device.option_size                  -
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     -
+flash.type                          H7            // the flash type the code branches on
+
+flash.bank1.cr                      0x5200200C    // FLASH_CR1
+flash.bank1.sr                      0x52002010    // FLASH_SR1
+flash.bank1.keyr                    0x52002004    // FLASH_KEYR1
+flash.bank1.ar                      -
+flash.bank1.ccr                     0x52002014    // FLASH_CCR1
+
+flash.bank2.cr                      0x5200210C    // FLASH_CR2
+flash.bank2.sr                      0x52002110    // FLASH_SR2
+flash.bank2.keyr                    0x52002104    // FLASH_KEYR2
+flash.bank2.ar                      -
+flash.bank2.ccr                     0x52002114    // FLASH_CCR2
+
+flash.status.busy_mask              0x00000004    // QW
+flash.status.ready_mask             -
+flash.status.error_mask             0x07AE0000
+flash.status.wrperr_mask            0x00020000
+flash.status.progerr_mask           -
+flash.status.pgaerr_mask            -
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 0
+flash.lock.per_bank                 true
+
+flash.option.cr                     0x52002018
+flash.option.keyr                   0x52002008    // FLASH_OPTKEYR
+flash.option.lock_bit               0             // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             sector
+flash.erase_page.enable_bit         2             // SER
+flash.erase_page.index              8 3           // SNB
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  0x00000000
+flash.erase_page.enable_first       false
+flash.erase_page.start_bit          7             // START
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000000
+flash.erase_page.map                -             // not implemented yet; will be h7_sector_map
+
+flash.program.pg_bit                1             // PG
+
+flash.mass_erase.mask               0x00000008
+
+trace.port.impl                     -
+trace.port.base                     -
+trace.port.funnel                   -
+trace.dbgmcu.cr                     -
+trace.dbgmcu.set                    -
+trace.dbgmcu.clear                  -
+
+# todo: 1 MB parts, bank 2 starts at 0x08100000 after a gap (pass2)
+# todo: no chip file yet; flash controller not checked
+# todo: no chip file; device values not known yet
+# todo: trace of H7R/S not checked

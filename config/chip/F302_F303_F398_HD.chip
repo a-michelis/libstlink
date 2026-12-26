@@ -1,0 +1,8 @@
+# F302_F303_F398_HD.chip - STM32F3xx high density device (F302xD/E, F303xD/E, F398xE)
+
+dev_type                            STM32F302_F303_F398_HD
+chip_id                             0x446         // STM32_CHIPID_F303_HD
+rm                                  0365          // was flash_type F0_F1_F3
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x10000       // 64 KB

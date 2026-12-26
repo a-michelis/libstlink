@@ -560,8 +560,8 @@ int32_t main(int32_t argc, char **argv) {
     }
 
     if(!(stlink_get_chip_flags(stlink) & CHIP_F_HAS_SWO_TRACING)) {
-        const struct stlink_chipid_params *params = stlink_chipid_get_params(stlink_get_chip_id(stlink));
-        ELOG("We do not support SWO output for device '%s'\n", params ? params->dev_type : "");
+        const Chip *chip = chip_find(stlink_chip_table(), stlink_get_chip_id(stlink));
+        ELOG("We do not support SWO output for device '%s'\n", chip ? chip->dev_type : "");
         if(!settings.force) {
             stlink_close(stlink);
             return APP_RESULT_STLINK_UNSUPPORTED_DEVICE;

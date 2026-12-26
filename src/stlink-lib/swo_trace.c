@@ -129,12 +129,12 @@ int32_t stlink_trace_configure_dbgmcu(stlink_t *sl) {
     uint32_t common = STM32_REG_DBGMCU_CR_DBG_STOP | STM32_REG_DBGMCU_CR_DBG_STANDBY;
 
     // bit 0 is reserved on H5, L5, U3 and U5; C5 has DBG_SLEEP there (RM0522)
-    if(sl->flash_type != STM32_FLASH_TYPE_H5 && sl->flash_type != STM32_FLASH_TYPE_L5 &&
-       sl->flash_type != STM32_FLASH_TYPE_U3 && sl->flash_type != STM32_FLASH_TYPE_U5) {
+    if(sl->rm.flash.type != STM32_FLASH_TYPE_H5 && sl->rm.flash.type != STM32_FLASH_TYPE_L5 &&
+       sl->rm.flash.type != STM32_FLASH_TYPE_U3 && sl->rm.flash.type != STM32_FLASH_TYPE_U5) {
         common |= STM32_REG_DBGMCU_CR_DBG_SLEEP;
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_H7:
         return (trace_modify_dbgmcu_cr(sl, STM32_REG_H7_DBGMCU_CR, 0,
                                        common | STM32_REG_H7_DBGMCU_CR_TRACECLKEN |
@@ -180,7 +180,7 @@ int32_t stlink_trace_configure_dbgmcu(stlink_t *sl) {
   */
 int32_t stlink_trace_configure_port(stlink_t *sl, uint32_t core_frequency,
                                     uint32_t trace_frequency, bool force) {
-    const bool h7 = (sl->flash_type == STM32_FLASH_TYPE_H7);
+    const bool h7 = (sl->rm.flash.type == STM32_FLASH_TYPE_H7);
     bool failed;
 
     if(core_frequency && trace_frequency == 0) {
@@ -231,7 +231,7 @@ int32_t stlink_trace_configure_port(stlink_t *sl, uint32_t core_frequency,
   */
 int32_t stlink_trace_read_prescaler(stlink_t *sl, uint32_t *prescaler) {
     uint32_t value = 0;
-    uint32_t prescaler_reg = (sl->flash_type == STM32_FLASH_TYPE_H7) ?
+    uint32_t prescaler_reg = (sl->rm.flash.type == STM32_FLASH_TYPE_H7) ?
                              STM32_REG_H7_SWO_CODR : STM32_REG_TPI_ACPR;
 
     if(prescaler == NULL) {

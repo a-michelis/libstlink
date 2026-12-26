@@ -375,21 +375,21 @@ static int32_t stlink_write_option_control_register1_f4(stlink_t *sl, uint32_t o
   * @param  sl          Pointer to the stlink context
   * @param  option_byte Receives the last 32 bit word of the option byte area
   * @retval 0 on success, -1 on failure
-  * @note   An option byte area without a 32 bit word (stlink_t::option_size
+  * @note   An option byte area without a 32 bit word (stlink_t::rm.device.option_size
   *         below 4) is rejected as STLINK_ERR_PARAM (see stlink_last_error())
   *         before the target is accessed.
   */
 int32_t stlink_read_option_bytes_f7(stlink_t *sl, uint32_t *option_byte) {
     int32_t err = -1;
 
-    if(sl->option_size < 4) {
-        ELOG("Option byte area of %u bytes holds no 32 bit word\n", sl->option_size);
+    if(sl->rm.device.option_size < 4) {
+        ELOG("Option byte area of %u bytes holds no 32 bit word\n", sl->rm.device.option_size);
         stlink_set_error(sl, STLINK_ERR_PARAM);
         return (-1);
     }
 
-    for(uint32_t counter = 0; counter < (sl->option_size / 4 - 1); counter++) {
-        uint32_t addr = sl->option_base + counter * (uint32_t) sizeof(uint32_t);
+    for(uint32_t counter = 0; counter < (sl->rm.device.option_size / 4 - 1); counter++) {
+        uint32_t addr = sl->rm.device.option_base + counter * (uint32_t) sizeof(uint32_t);
         err = stlink_read_debug32(sl, addr, option_byte);
         if(err == -1) {
             return err;
@@ -400,7 +400,7 @@ int32_t stlink_read_option_bytes_f7(stlink_t *sl, uint32_t *option_byte) {
 
     return stlink_read_debug32(
         sl,
-        sl->option_base + (uint32_t) (sl->option_size / 4 - 1) * sizeof(uint32_t),
+        sl->rm.device.option_base + (uint32_t) (sl->rm.device.option_size / 4 - 1) * sizeof(uint32_t),
         option_byte);
 }
 
@@ -573,7 +573,7 @@ static int32_t write_option_bytes_optstrt(stlink_t *sl, const struct option_prog
     if(p->optr != 0) {
         stlink_buf_write_u32((unsigned char *)&data, *(uint32_t *)(base));
 
-        if(sl->flash_type == STM32_FLASH_TYPE_L4) {
+        if(sl->rm.flash.type == STM32_FLASH_TYPE_L4) {
             WLOG("Writing option bytes 0x%04x\n", data);
         } else {
             WLOG("Writing option bytes %#10x to %#10x\n", data, addr);
@@ -812,8 +812,8 @@ static int32_t stlink_write_option_control_register_wb(stlink_t *sl, uint32_t op
  * @return 0 on success, -ve on failure.
  */
 int32_t stlink_read_option_bytes_generic(stlink_t *sl, uint32_t *option_byte) {
-    DLOG("@@@@ Read option bytes boot address from %#10x\n", sl->option_base);
-    return stlink_read_debug32(sl, sl->option_base, option_byte);
+    DLOG("@@@@ Read option bytes boot address from %#10x\n", sl->rm.device.option_base);
+    return stlink_read_debug32(sl, sl->rm.device.option_base, option_byte);
 }
 
 /**
@@ -841,7 +841,7 @@ static int32_t stlink_write_option_bytes_h5_c5(stlink_t *sl, uint8_t *base) {
     uint32_t optstrt = (1u << STM32_FLASH_H5_OPTCR_OPTSTRT);
     uint32_t data, val;
 
-    if(sl->flash_type == STM32_FLASH_TYPE_C5) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_C5) {
         optcr_reg = STM32_FLASH_C5_OPTCR;
         optsr_cur_reg = STM32_FLASH_C5_OPTSR_CUR;
         optsr_prg_reg = STM32_FLASH_C5_OPTSR_PRG;
@@ -904,7 +904,7 @@ static int32_t stlink_write_option_bytes_h5_c5(stlink_t *sl, uint8_t *base) {
   * @note   The rules follow the write functions of the families:
   *         - STM32C0, F2/F4, G0, G4, L4, H5 and C5 program one 32 bit value, the
   *           option register, from the first word of the data. The data has to
-  *           start at stlink_t::option_base and hold at least 4 bytes: data of
+  *           start at stlink_t::rm.device.option_base and hold at least 4 bytes: data of
   *           another address was written into the option register, and of fewer
   *           bytes the word was read beyond the data. Further bytes are not
   *           written (documented, logged as a warning).
@@ -925,15 +925,15 @@ static int32_t check_option_bytes_range(stlink_t *sl, stm32_addr_t addr, uint32_
     bool one_word = false; // the family programs one 32 bit word only
     bool valid;
 
-    if(addr < sl->option_base || len == 0 ||
-       (uint64_t) addr + len > (uint64_t) sl->option_base + sl->option_size) {
+    if(addr < sl->rm.device.option_base || len == 0 ||
+       (uint64_t) addr + len > (uint64_t) sl->rm.device.option_base + sl->rm.device.option_size) {
         ELOG("Option bytes %#010x (%u bytes) outside of the option byte area %#010x (%u bytes)\n",
-             addr, len, sl->option_base, sl->option_size);
+             addr, len, sl->rm.device.option_base, sl->rm.device.option_size);
         stlink_set_error(sl, STLINK_ERR_PARAM);
         return (-1);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_C0:
     case STM32_FLASH_TYPE_F2_F4:
     case STM32_FLASH_TYPE_G0:
@@ -942,7 +942,7 @@ static int32_t check_option_bytes_range(stlink_t *sl, stm32_addr_t addr, uint32_
     case STM32_FLASH_TYPE_H5:
     case STM32_FLASH_TYPE_C5:
         one_word = true;
-        valid = (addr == sl->option_base && len >= 4);
+        valid = (addr == sl->rm.device.option_base && len >= 4);
         break;
     case STM32_FLASH_TYPE_F7:
         one_word = true;
@@ -960,7 +960,7 @@ static int32_t check_option_bytes_range(stlink_t *sl, stm32_addr_t addr, uint32_
     if(!valid) {
         if(one_word) {
             ELOG("Option bytes %#010x (%u bytes): one 32 bit word at %s is written\n", addr, len,
-                 (sl->flash_type == STM32_FLASH_TYPE_F7) ? "a word aligned address" : "the option byte base");
+                 (sl->rm.flash.type == STM32_FLASH_TYPE_F7) ? "a word aligned address" : "the option byte base");
         } else {
             ELOG("Option bytes %#010x (%u bytes): whole 32 bit words at word aligned addresses are written\n",
                  addr, len);
@@ -993,7 +993,7 @@ static int32_t unlock_option_bytes(stlink_t *sl) {
         return (-1);
     }
 
-    if((sl->flash_type == STM32_FLASH_TYPE_U3 || sl->flash_type == STM32_FLASH_TYPE_U5) &&
+    if((sl->rm.flash.type == STM32_FLASH_TYPE_U3 || sl->rm.flash.type == STM32_FLASH_TYPE_U5) &&
        is_flash_waiting_for_data_write(sl)) {
         ELOG("Flash write buffer not empty (WDW), option bytes not written\n");
         stlink_set_error(sl, STLINK_ERR_FLASH);
@@ -1030,7 +1030,7 @@ static int32_t unlock_option_bytes(stlink_t *sl) {
 int32_t stlink_write_option_bytes(stlink_t *sl, stm32_addr_t addr, uint8_t *base, uint32_t len) {
     int32_t ret = -1;
 
-    if(sl->option_base == 0) {
+    if(sl->rm.device.option_base == 0) {
         ELOG("Option bytes writing is currently not supported for connected chip\n");
         return (-1);
     }
@@ -1043,7 +1043,7 @@ int32_t stlink_write_option_bytes(stlink_t *sl, stm32_addr_t addr, uint8_t *base
         return (-1);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_C0:
         ret = stlink_write_option_control_register_c0(sl, stlink_buf_read_u32(base, 0)); // FLASH_OPTR, the first word
         break;
@@ -1138,12 +1138,12 @@ int32_t stlink_fwrite_option_bytes(stlink_t *sl, const char *path, stm32_addr_t 
  * @return 0 on success, -ve on failure.
  */
 int32_t stlink_read_option_control_register32(stlink_t *sl, uint32_t *option_byte) {
-    if(sl->option_base == 0) {
+    if(sl->rm.device.option_base == 0) {
         ELOG("Option bytes read is currently not supported for connected chip\n");
         return -1;
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_C0:
         return stlink_read_debug32(sl, STM32_FLASH_C0_OPTR, option_byte);
     case STM32_FLASH_TYPE_F0_F1_F3:
@@ -1175,7 +1175,7 @@ int32_t stlink_write_option_control_register32(stlink_t *sl, uint32_t option_cr)
         return (-1);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_C0:
         ret = stlink_write_option_control_register_c0(sl, option_cr);
         break;
@@ -1220,12 +1220,12 @@ int32_t stlink_write_option_control_register32(stlink_t *sl, uint32_t option_cr)
  * @return 0 on success, -ve on failure.
  */
 int32_t stlink_read_option_control_register1_32(stlink_t *sl, uint32_t *option_byte) {
-    if(sl->option_base == 0) {
+    if(sl->rm.device.option_base == 0) {
         ELOG("Option bytes read is currently not supported for connected chip\n");
         return -1;
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_F2_F4:
         // FLASH_OPTCR1 only exists on the F4 parts with a second flash bank (F42x/F43x/F469/F479),
         // it holds the option bytes of bank 2
@@ -1253,7 +1253,7 @@ int32_t stlink_write_option_control_register1_32(stlink_t *sl, uint32_t option_c
         return (-1);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_F2_F4:
         // FLASH_OPTCR1 only exists on the F4 parts with a second flash bank
         if(sl->chip_id == STM32_CHIPID_F4_HD || sl->chip_id == STM32_CHIPID_F4_DSI) {
@@ -1347,19 +1347,19 @@ int32_t stlink_write_option_control_register2_32(stlink_t *sl, uint32_t option_c
   *         that the write functions program. STM32G0 and STM32F2/F4 are still
   *         selected by chip id: G03x/G04x, G07x/G08x, F2, F405/407/415/417 and
   *         F446 read the option register, the other devices of these flash
-  *         types the 32 bit word at stlink_t::option_base.
+  *         types the 32 bit word at stlink_t::rm.device.option_base.
   */
 int32_t stlink_read_option_bytes32(stlink_t *sl, uint32_t *option_byte) {
-    if(sl->option_base == 0) {
+    if(sl->rm.device.option_base == 0) {
         ELOG("Option bytes read is currently not supported for connected chip\n");
         return (-1);
     }
 
-    if(sl->flash_type == STM32_FLASH_TYPE_C0) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_C0) {
         return stlink_read_debug32(sl, STM32_FLASH_C0_OPTR, option_byte);
     }
 
-    if(sl->flash_type == STM32_FLASH_TYPE_G4 || sl->chip_id == STM32_CHIPID_G0_CAT1 ||
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_G4 || sl->chip_id == STM32_CHIPID_G0_CAT1 ||
        sl->chip_id == STM32_CHIPID_G0_CAT2) {
         return stlink_read_option_bytes_gx(sl, option_byte);
     }
@@ -1385,9 +1385,9 @@ int32_t stlink_write_option_bytes32(stlink_t *sl, uint32_t option_byte) {
     uint32_t data; // option_byte as in the option byte area: little endian
 
     WLOG("About to write option byte %#10x to %#10x.\n", option_byte,
-         sl->option_base);
+         sl->rm.device.option_base);
     stlink_buf_write_u32((unsigned char *)&data, option_byte);
-    return stlink_write_option_bytes(sl, sl->option_base, (uint8_t *)&data, 4);
+    return stlink_write_option_bytes(sl, sl->rm.device.option_base, (uint8_t *)&data, 4);
 }
 
 /**
@@ -1397,12 +1397,12 @@ int32_t stlink_write_option_bytes32(stlink_t *sl, uint32_t option_byte) {
  * @return 0 on success, -ve on failure.
  */
 int32_t stlink_read_option_bytes_boot_add32(stlink_t *sl, uint32_t *option_byte) {
-    if(sl->option_base == 0) {
+    if(sl->rm.device.option_base == 0) {
         ELOG("Option bytes boot address read is currently not supported for connected chip\n");
         return -1;
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_F7:
         return stlink_read_option_bytes_boot_add_f7(sl, option_byte);
     default:
@@ -1423,7 +1423,7 @@ int32_t stlink_write_option_bytes_boot_add32(stlink_t *sl, uint32_t option_bytes
         return (-1);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_F7:
         ILOG("Asked to write option byte boot add %#010x.\n", option_bytes_boot_add);
         ret = stlink_write_option_control_register1_f7(sl, option_bytes_boot_add); // FLASH_OPTCR1 holds BOOT_ADD0/1

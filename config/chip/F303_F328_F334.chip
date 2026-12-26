@@ -1,0 +1,5 @@
+# F303_F328_F334.chip - STM32F3xx device (F303x6/8, F328, F334)
+
+dev_type                            STM32F303_F328_F334
+chip_id                             0x438         // STM32_CHIPID_F334
+rm                                  0364          // was flash_type F0_F1_F3

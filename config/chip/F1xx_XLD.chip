@@ -1,0 +1,16 @@
+# F1xx_XLD.chip - STM32F1xx XL density device
+
+dev_type                            STM32F1xx_XLD
+chip_id                             0x430         // STM32_CHIPID_F1_XLD
+rm                                  0008          // was flash_type F1_XL
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x18000       // 96 KB
+rm.device.bootrom_base              0x1fffe000
+rm.device.bootrom_size              0x1800        // 6 KB
+rm.flash.bank2.cr                   0x40022050    // FLASH_CR2
+rm.flash.bank2.sr                   0x4002204C    // FLASH_SR2
+rm.flash.bank2.keyr                 0x40022044    // FLASH_KEYR2
+rm.flash.bank2.ar                   0x40022054    // FLASH_AR2
+rm.flash.lock.per_bank              true          // bank 2 has its own KEYR and LOCK
+rm.flash.type                       F1_XL         // XL density: bank 2 with its own registers

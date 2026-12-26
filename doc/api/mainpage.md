@@ -22,7 +22,7 @@ STM32 targets through them.
 | @ref api_sram_file | files, Intel HEX, SRAM download |
 | @ref api_option_bytes | option bytes and option control registers |
 | @ref api_trace | SWO trace: target configuration and capture |
-| @ref api_chipid | chip database from the `*.chip` files |
+| @ref api_chipid | RM and chip tables from the `*.rm` and `*.chip` files |
 | @ref api_logging | log messages, log handler and log level |
 | @ref api_progress | progress handler |
 | @ref api_error | category of the last error of a device handle |
@@ -45,7 +45,7 @@ Program a binary file into the flash of the first ST-LINK found:
 
 int main(void) {
     stlink_log_set_level(STLINK_LOG_WARN);  // log level of the application (default: debug)
-    stlink_init(NULL);                      // load the chip database before opening a device
+    stlink_init(NULL);                      // load the RM and chip files before opening a device
 
     stlink_t *sl = stlink_open_usb(UWARN, CONNECT_NORMAL, NULL, 0);
     if(sl == NULL) { return 1; }            // no ST-LINK found
@@ -123,7 +123,7 @@ include directory, except on Windows) and the libusb headers, which `usb.h` need
   the target at the reset vector of the written image when they are done.
 - **Threads:** a handle must not be used by more than one thread at a time.
   Different handles can be used in parallel (stlink_probe_usb() does so
-  itself). The chip database (stlink_init()) and the logging configuration
+  itself). The RM and chip tables (stlink_init()) and the logging configuration
   are process wide: set them up once, before opening devices.
 - **Output:** the library does not print to stdout or stderr when the
   application has set a log handler (stlink_log_set_handler()) and a progress

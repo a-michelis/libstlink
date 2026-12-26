@@ -46,6 +46,7 @@
 #include <swo_trace.h>
 
 #include "test_util.h"
+#include "test_rm.h"
 
 
 /* === Private Defines === */
@@ -346,7 +347,7 @@ static void check_flash_loader_cause(stlink_t *sl) {
     flash_loader_t fl = {0x20000000, 0x20000100, 0, 0};
     const uint8_t data[4] = {1, 2, 3, 4};
 
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);
     mock_link_broken = true; // the diagnostic accesses fail with STLINK_ERR_TRANSPORT
 
     // the loader does not stop: timeout
@@ -430,7 +431,7 @@ static void check_more_categories(stlink_t *sl) {
   * @retval None
   */
 static void check_trace_port(stlink_t *sl) {
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);
 
     mock_writes = 0;
     CHECK(stlink_trace_configure_port(sl, 72000000, 2000000, false) == 0);
@@ -442,7 +443,7 @@ static void check_trace_port(stlink_t *sl) {
     CHECK(mock_writes == 4);
     CHECK(stlink_trace_configure_port(sl, 72000000, 2000000, true) == -1); // force: prescaler only
 
-    sl->flash_type = STM32_FLASH_TYPE_H7;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_H7);
     mock_writes = 0;
     mock_write_fail_addr = STM32_REG_H7_SWO_LAR;
     CHECK(stlink_trace_configure_port(sl, 0, 2000000, false) == -1);
@@ -450,7 +451,7 @@ static void check_trace_port(stlink_t *sl) {
 
     mock_write_fail_addr = 0;
     CHECK(stlink_trace_configure_port(sl, 0, 2000000, false) == 0);
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);
 }
 
 /**
@@ -565,7 +566,7 @@ int32_t main(void) {
     sl->backend = &mock_backend;
     sl->flash_base = TEST_FLASH_BASE;
     sl->flash_size = TEST_FLASH_SIZE;
-    sl->flash_pgsz = 0x400;
+    sl->rm.device.flash_pagesize = 0x400;
 
     // values are part of the binary interface
     CHECK(STLINK_ERR_NONE == 0 && STLINK_ERR_TRANSPORT == 1 && STLINK_ERR_TARGET == 2);
@@ -620,7 +621,7 @@ int32_t main(void) {
     check_failed(__LINE__, sl, stlink_fread(sl, missing, false, 0x20000000, 4), STLINK_ERR_FILE);
 
     // error flag in the flash status register (STM32F4: write protection error)
-    sl->flash_type = STM32_FLASH_TYPE_F2_F4;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F2_F4);
     mock_reg_value = (1 << STM32_FLASH_F4_SR_WRPERR);
     check_failed(__LINE__, sl, check_flash_error(sl), STLINK_ERR_FLASH);
     mock_reg_value = 0;

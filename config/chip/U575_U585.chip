@@ -1,0 +1,11 @@
+# U575_U585.chip - STM32U575 / STM32U585 device
+
+dev_type                            STM32U575_U585
+chip_id                             0x482         // STM32_CHIPID_U575_U585
+rm                                  0456          // was flash_type U5
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xc4800       // 786 KB
+rm.device.bootrom_size              0x10000       // 64 KB
+rm.device.otp_base                  0x0bfa0000    // todo: differs from the other chips of RM0456, check against the RM
+rm.device.otp_size                  0x200         // todo: differs from the other chips of RM0456, check against the RM

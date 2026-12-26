@@ -1,0 +1,9 @@
+# G49x_G4Ax.chip - STM32G49x / STM32G4Ax device
+
+dev_type                            STM32G49x_G4Ax
+chip_id                             0x479         // STM32_CHIPID_G4_CAT4
+rm                                  0440          // was flash_type G4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x1c000       // 112 KB
+rm.flash.erase_page.index           3 8           // PNB[7:0] on Cat 4

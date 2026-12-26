@@ -1,0 +1,5 @@
+# H52_H53xx.chip - STM32H52xx/H53xx devices (e.g. STM32H533RET6)
+
+dev_type                            STM32H52_H53xx
+chip_id                             0x478         // STM32_CHIPID_H52_H53xx
+rm                                  0481          // was flash_type H5

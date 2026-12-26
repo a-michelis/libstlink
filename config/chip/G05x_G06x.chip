@@ -1,0 +1,8 @@
+# G05x_G06x.chip - STM32G05x / STM32G06x device
+
+dev_type                            STM32G05x_G06x
+chip_id                             0x456         // STM32_CHIPID_G0_CAT4
+rm                                  0444          // was flash_type G0
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x4800        // 18 KB

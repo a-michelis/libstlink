@@ -1,0 +1,5 @@
+# F1xx_HD.chip - STM32F1xx high density device
+
+dev_type                            F1xx_HD
+chip_id                             0x414         // STM32_CHIPID_F1_HD
+rm                                  0008          // was flash_type F0_F1_F3

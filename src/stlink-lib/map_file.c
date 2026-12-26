@@ -34,7 +34,7 @@
   *         the buffer still held earlier data, e.g. the last block written to
   *         the target, so the comparison could report a match.
   * @note   The file is compared in blocks of one flash page, at most 0x1800
-  *         bytes; without a page size (stlink_t::flash_pgsz 0) in blocks of
+  *         bytes; without a page size (stlink_t::rm.device.flash_pagesize 0) in blocks of
   *         0x1800 bytes, as a block of 0 bytes never ended the loop.
   * @note   The blocks are read with stlink_read_mem(), which accepts any
   *         address and length and reads only the words that hold the block.
@@ -45,7 +45,7 @@
   */
 int32_t check_file(stlink_t *sl, mapped_file_t *mf, stm32_addr_t addr) {
     uint32_t off;
-    uint32_t n_cmp = sl->flash_pgsz;
+    uint32_t n_cmp = sl->rm.device.flash_pagesize;
     uint8_t block[0x1800];
 
     if(n_cmp == 0 || n_cmp > sizeof(block)) {

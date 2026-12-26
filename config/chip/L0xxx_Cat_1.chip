@@ -1,0 +1,5 @@
+# L0xxx_Cat_1.chip - STM32L0xxx (Cat.1) device (L010x3 / L010x4 / L011x / L021x)
+
+dev_type                            STM32L0xxx_Cat_1
+chip_id                             0x457         // STM32_CHIPID_L0_CAT1
+rm                                  0451          // was flash_type L0_L1

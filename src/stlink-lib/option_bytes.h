@@ -35,7 +35,7 @@ extern "C" {
 /**
  * @name Family specific option byte access
  * Implementations behind the generic option byte functions (stlink_read_option_bytes32()
- * etc.), which select them by stlink_t::flash_type or stlink_t::chip_id. Each one reads
+ * etc.), which select them by stlink_t::rm.flash.type or stlink_t::chip_id. Each one reads
  * a 32 bit option byte or option control register of one device family into
  * @p option_byte and returns 0 on success, -1 on error.
  */
@@ -50,7 +50,7 @@ int32_t stlink_read_option_bytes_f2(stlink_t *sl, uint32_t *option_byte);
 int32_t stlink_read_option_control_register_f4(stlink_t *sl, uint32_t *option_byte);
 /** STM32F4: read the option bytes (FLASH_OPTCR). */
 int32_t stlink_read_option_bytes_f4(stlink_t *sl, uint32_t *option_byte);
-/** STM32F7: read the option bytes (last word of the option byte area; -1 if stlink_t::option_size is below 4). */
+/** STM32F7: read the option bytes (last word of the option byte area; -1 if stlink_t::rm.device.option_size is below 4). */
 int32_t stlink_read_option_bytes_f7(stlink_t *sl, uint32_t *option_byte);
 /** STM32F7: read FLASH_OPTCR. */
 int32_t stlink_read_option_control_register_f7(stlink_t *sl, uint32_t *option_byte);
@@ -64,7 +64,7 @@ int32_t stlink_read_option_control_register_gx(stlink_t *sl, uint32_t *option_by
 int32_t stlink_read_option_bytes_gx(stlink_t *sl, uint32_t *option_byte);
 /** STM32WB/WL: read FLASH_OPTR. */
 int32_t stlink_read_option_control_register_wb(stlink_t *sl, uint32_t *option_byte);
-/** All other devices: read the 32 bit word at stlink_t::option_base. */
+/** All other devices: read the 32 bit word at stlink_t::rm.device.option_base. */
 int32_t stlink_read_option_bytes_generic(stlink_t *sl, uint32_t *option_byte);
 /** @} */
 
@@ -86,16 +86,16 @@ int32_t stlink_read_option_bytes_generic(stlink_t *sl, uint32_t *option_byte);
  *
  * Supported families: STM32C0, U0 (as C0), C5, F0, F1, F2, F3, F4, F7, G0, G4, H5, H7, L0,
  * L1, L4, L5, U3, U5, WB, WL, if the chip description defines the option bytes
- * (stlink_t::option_base not 0; not the case for some devices). The range
+ * (stlink_t::rm.device.option_base not 0; not the case for some devices). The range
  * @p addr, @p len has to lie inside the option byte area, and its handling
  * differs per family: STM32C0/U0, F2, F4, G0, G4 and L4 write only the first 32 bit
  * word of @p base to the option register, so @p addr has to be
- * stlink_t::option_base and @p len at least 4; STM32F7 writes one 32 bit word at
+ * stlink_t::rm.device.option_base and @p len at least 4; STM32F7 writes one 32 bit word at
  * a word aligned @p addr; STM32H7, L0, L1, L5, U3, U5, WB and WL write whole
  * 32 bit words from a word aligned @p addr; STM32F0/F1/F3 require @p addr =
  * 0x1FFFF800 and at least 12 bytes. Another range is rejected before any option
  * byte is written (STLINK_ERR_PARAM, see stlink_last_error()). On STM32H5 and
- * C5 the first 32 bit word, at stlink_t::option_base, is programmed through
+ * C5 the first 32 bit word, at stlink_t::rm.device.option_base, is programmed through
  * FLASH_OPTSR_PRG; a value that changes PRODUCT_STATE (H5) or RDP_LEVEL (C5) in
  * bits 15:8 is refused, and the device should be reset afterwards.
  *
@@ -104,7 +104,7 @@ int32_t stlink_read_option_bytes_generic(stlink_t *sl, uint32_t *option_byte);
  *
  * @param sl   device handle
  * @param addr address of the first option byte to write, inside the option byte area
- *             (stlink_t::option_base, stlink_t::option_size)
+ *             (stlink_t::rm.device.option_base, stlink_t::rm.device.option_size)
  * @param base option byte values, in the layout of the memory mapped option bytes
  * @param len  number of bytes
  * @return     0 on success, -1 on error or for an unsupported device
@@ -202,7 +202,7 @@ int32_t stlink_write_option_control_register2_32(stlink_t *sl, uint32_t option_c
  *
  * Selected by chip id: the option register for STM32C0, F2, F4 (chip ids 0x413
  * and 0x421), G0 (categories 1 and 2), G4 and U0, the 32 bit word at
- * stlink_t::option_base for all other devices.
+ * stlink_t::rm.device.option_base for all other devices.
  *
  * @param sl          device handle
  * @param option_byte receives the value
@@ -212,7 +212,7 @@ STLINK_API
 int32_t stlink_read_option_bytes32(stlink_t *sl, uint32_t* option_byte);
 
 /**
- * Write the 32 bit option byte word at stlink_t::option_base.
+ * Write the 32 bit option byte word at stlink_t::rm.device.option_base.
  * Shorthand for stlink_write_option_bytes() with 4 bytes, so it fails on
  * STM32F0/F1/F3, which require at least 12 bytes.
  * @param sl          device handle

@@ -1,0 +1,5 @@
+# F446.chip - STM32F446 device
+
+dev_type                            STM32F446
+chip_id                             0x421         // STM32_CHIPID_F446
+rm                                  0390          // was flash_type F2_F4

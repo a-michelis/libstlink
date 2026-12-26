@@ -228,7 +228,7 @@ void clear_flash_cr_pg(stlink_t *sl, uint32_t bank);
  * @param sl        device handle
  * @param flashaddr an address in the page or sector to erase
  * @return          0 on success, -1 on error, for an unsupported flash type or an
- *                  unknown page size (stlink_t::flash_pgsz 0)
+ *                  unknown page size (stlink_t::rm.device.flash_pagesize 0)
  */
 STLINK_API
 int32_t stlink_erase_flash_page(stlink_t *sl, stm32_addr_t flashaddr);

@@ -1,0 +1,5 @@
+# L1xx_Cat_3.chip - STM32L1xx (Cat.3) device (L100RC / L15xxC)
+
+dev_type                            STM32L1xx_Cat_3
+chip_id                             0x427         // STM32_CHIPID_L1_MD_PLUS
+rm                                  0038          // was flash_type L0_L1

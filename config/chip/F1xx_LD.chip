@@ -1,0 +1,9 @@
+# F1xx_LD.chip - STM32F1 low density device
+
+dev_type                            STM32F1xx_LD
+chip_id                             0x412         // STM32_CHIPID_F1_LD
+rm                                  0008          // was flash_type F0_F1_F3
+
+# overrides of the RM values for this chip
+rm.device.flash_pagesize            0x400         // 1 KB
+rm.device.sram_size                 0x2800        // 10 KB

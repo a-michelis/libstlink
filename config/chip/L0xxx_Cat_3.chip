@@ -1,0 +1,8 @@
+# L0xxx_Cat_3.chip - STM32L0xxx (Cat.3) device (L010x8 / L051x / L053x / L063x)
+
+dev_type                            STM32L0xxx_Cat_3
+chip_id                             0x417         // STM32_CHIPID_L0_CAT3
+rm                                  0451          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.bootrom_size              0x1000        // 4 KB

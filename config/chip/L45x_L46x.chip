@@ -1,0 +1,12 @@
+# L45x_L46x.chip - STM32L45x / STM32L46x device
+
+dev_type                            STM32L45x_L46x
+chip_id                             0x462         // STM32_CHIPID_L45x_L46x
+rm                                  0394          // was flash_type L4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x20000       // 128 KB
+rm.device.option_base               -             // todo: differs from the other chips of RM0394, check against the RM
+rm.device.option_size               -             // todo: differs from the other chips of RM0394, check against the RM
+rm.device.otp_base                  0x1fff7000    // todo: differs from the other chips of RM0394, check against the RM
+rm.device.otp_size                  0x400         // todo: differs from the other chips of RM0394, check against the RM; 1 KB

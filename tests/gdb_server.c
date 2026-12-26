@@ -56,6 +56,7 @@
 #include <logging.h>
 
 #include "test_util.h"
+#include "test_rm.h"
 
 
 /* === Private Defines === */
@@ -438,14 +439,14 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
     sl->backend = &mock_backend;
     sl->chip_id = dev->chip_id;
     sl->core_id = 0x1ba01477;
-    sl->flash_type = STM32_FLASH_TYPE_F0_F1_F3;
+    test_set_flash_type(sl, STM32_FLASH_TYPE_F0_F1_F3);
     sl->flash_base = FL_BASE;
     sl->flash_size = FL_SIZE;
-    sl->flash_pgsz = FL_PGSZ;
+    sl->rm.device.flash_pagesize = FL_PGSZ;
     sl->sram_base = SR_BASE;
-    sl->sram_size = SR_SIZE;
-    sl->sys_base = 0x1ffff000;
-    sl->sys_size = 0x800;
+    sl->rm.device.sram_size = SR_SIZE;
+    sl->rm.device.bootrom_base = 0x1ffff000;
+    sl->rm.device.bootrom_size = 0x800;
     dev->n_open++;
     return (sl);
 }

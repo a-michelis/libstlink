@@ -134,7 +134,7 @@ enum target_state {
  */
 #define STLINK_CSW_SECURE               0xab000000
 
-/** @name Additional MCU features (stlink_t::chip_flags, from the chip description file) */
+/** @name Additional MCU features (stlink_get_chip_flags(), from stlink_t::rm) */
 /** @{ */
 #define CHIP_F_HAS_DUAL_BANK            (1U << 0) ///< flash has two banks
 #define CHIP_F_HAS_SWO_TRACING          (1U << 1) ///< SWO trace is supported
@@ -328,14 +328,15 @@ typedef void (*stlink_progress_handler_t)(stlink_t *sl, void *user, const struct
 /**
  * Handle of an open ST-LINK device and its target (see stlink_t).
  *
- * Applications read the target description (chip_id, core_id, flash_type,
- * flash_base, flash_size, flash_pgsz, sram_*, sys_*, option_*, otp_*,
- * chip_flags, serial, max_trace_freq, core_stat, version) with the functions
- * of @ref api_target_info, e.g. stlink_get_flash_size() for flash_size, and
- * set verbose, opt, flash_size and flash_pgsz with stlink_set_verbose(),
- * stlink_set_skip_erased_tail(), stlink_set_flash_size() and
- * stlink_set_flash_pagesize(). Accessing these
- * fields directly still works for compatibility with earlier versions. The
+ * Applications read the target description (chip_id, core_id, flash_base,
+ * flash_size, sram_base, rm, serial, max_trace_freq, core_stat, version) with
+ * the functions of @ref api_target_info, e.g. stlink_get_flash_size() for
+ * flash_size, and set verbose, opt, flash_size and rm.device.flash_pagesize
+ * with stlink_set_verbose(), stlink_set_skip_erased_tail(),
+ * stlink_set_flash_size() and stlink_set_flash_pagesize(). Accessing these
+ * fields directly still works for compatibility with earlier versions, except
+ * for the device data that moved into rm (flash_type, flash_pgsz, sram_size,
+ * sys_*, option_*, otp_*, chip_flags), which is read with the functions. The
  * memory functions transfer their data through q_buf. All other fields are
  * internal; applications must not modify them.
  */
@@ -545,10 +546,9 @@ int32_t stlink_target_connect(stlink_t *sl, enum connect_type connect);
  * Identify the target and load its parameters.
  *
  * Reads the core id, selects the access port of the CPU, reads the chip id and
- * looks it up in the chip database (see stlink_init()). Fills the target
- * description in @p sl: chip_id, flash_type, flash_base, flash_size,
- * flash_pgsz, sram_base, sram_size, option_base, option_size, otp_base,
- * otp_size, sys_base, sys_size and chip_flags.
+ * looks it up in the chip table (see stlink_chip_table()). Fills the target
+ * description in @p sl: chip_id, flash_base, flash_size, sram_base and rm
+ * (the RM of the chip with its overrides, see stlink_chip_table()).
  *
  * On targets whose CPU is on access port 1 (e.g. STM32H5) the core is reset and
  * left halted if the flash size cannot be read from the running target, also
@@ -556,7 +556,7 @@ int32_t stlink_target_connect(stlink_t *sl, enum connect_type connect);
  *
  * @param sl device handle
  * @return   0 on success (also for a chip with unknown flash type or without a
- *           flash page size in the chip database, then stlink_t::flash_size is
+ *           flash page size in the chip table, then stlink_t::flash_size is
  *           0), -1 if the chip id could not be read or is not in the chip
  *           database
  */
@@ -687,8 +687,8 @@ void stlink_run_at(stlink_t *sl, stm32_addr_t addr);
  * Size of the flash page or sector containing an address.
  *
  * For devices with sectors of different size (STM32F2, F4, F7) the size of the
- * sector at @p flashaddr is calculated and also stored in stlink_t::flash_pgsz;
- * for all others stlink_t::flash_pgsz is returned unchanged.
+ * sector at @p flashaddr is calculated and also stored in stlink_t::rm.device.flash_pagesize;
+ * for all others stlink_t::rm.device.flash_pagesize is returned unchanged.
  *
  * @param sl        device handle
  * @param flashaddr address in flash
@@ -869,9 +869,9 @@ STLINK_API
 uint32_t stlink_get_core_id(const stlink_t *sl);
 
 /**
- * @brief  Flash type of the target (stlink_t::flash_type).
+ * @brief  Flash type of the target (stlink_t::rm.flash.type).
  * @param  sl device handle, may be NULL
- * @retval the flash type from the chip database, set by
+ * @retval the flash type from the chip table, set by
  *         stlink_load_device_params(); STM32_FLASH_TYPE_UNKNOWN if @p sl is
  *         NULL or the target has not been identified
  */
@@ -901,9 +901,9 @@ STLINK_API
 uint32_t stlink_get_flash_size(const stlink_t *sl);
 
 /**
- * @brief  Flash page size of the target (stlink_t::flash_pgsz).
+ * @brief  Flash page size of the target (stlink_t::rm.device.flash_pagesize).
  * @param  sl device handle, may be NULL
- * @retval the page size in bytes from the chip database, set by
+ * @retval the page size in bytes from the chip table, set by
  *         stlink_load_device_params(); 0 if @p sl is NULL
  * @note   On devices with sectors of different size (STM32F2, F4, F7) this is
  *         the size of the sector last calculated by stlink_calculate_pagesize(),
@@ -921,7 +921,7 @@ STLINK_API
 stm32_addr_t stlink_get_sram_base(const stlink_t *sl);
 
 /**
- * @brief  Size of the SRAM of the target (stlink_t::sram_size).
+ * @brief  Size of the SRAM of the target (stlink_t::rm.device.sram_size).
  * @param  sl device handle, may be NULL
  * @retval the size in bytes, set by stlink_load_device_params(); 0 if @p sl is NULL
  */
@@ -929,68 +929,68 @@ STLINK_API
 uint32_t stlink_get_sram_size(const stlink_t *sl);
 
 /**
- * @brief  Start address of the system memory (bootloader ROM) of the target (stlink_t::sys_base).
+ * @brief  Start address of the system memory (bootloader ROM) of the target (stlink_t::rm.device.bootrom_base).
  * @param  sl device handle, may be NULL
- * @retval the address from the chip database (bootrom_base), set by
+ * @retval the address from the chip table (bootrom_base), set by
  *         stlink_load_device_params(); 0 if @p sl is NULL
  */
 STLINK_API
 stm32_addr_t stlink_get_system_memory_base(const stlink_t *sl);
 
 /**
- * @brief  Size of the system memory (bootloader ROM) of the target (stlink_t::sys_size).
+ * @brief  Size of the system memory (bootloader ROM) of the target (stlink_t::rm.device.bootrom_size).
  * @param  sl device handle, may be NULL
- * @retval the size in bytes from the chip database (bootrom_size), set by
+ * @retval the size in bytes from the chip table (bootrom_size), set by
  *         stlink_load_device_params(); 0 if @p sl is NULL
  */
 STLINK_API
 uint32_t stlink_get_system_memory_size(const stlink_t *sl);
 
 /**
- * @brief  Address of the option bytes of the target (stlink_t::option_base).
+ * @brief  Address of the option bytes of the target (stlink_t::rm.device.option_base).
  * @param  sl device handle, may be NULL
- * @retval the address from the chip database, set by
+ * @retval the address from the chip table, set by
  *         stlink_load_device_params(); 0 if @p sl is NULL or the target has no
- *         option bytes in the chip database
+ *         option bytes in the chip table
  */
 STLINK_API
 stm32_addr_t stlink_get_option_base(const stlink_t *sl);
 
 /**
- * @brief  Size of the option bytes of the target (stlink_t::option_size).
+ * @brief  Size of the option bytes of the target (stlink_t::rm.device.option_size).
  * @param  sl device handle, may be NULL
- * @retval the size in bytes from the chip database, set by
+ * @retval the size in bytes from the chip table, set by
  *         stlink_load_device_params(); 0 if @p sl is NULL
  */
 STLINK_API
 uint32_t stlink_get_option_size(const stlink_t *sl);
 
 /**
- * @brief  Start address of the OTP area of the target (stlink_t::otp_base).
+ * @brief  Start address of the OTP area of the target (stlink_t::rm.device.otp_base).
  * @param  sl device handle, may be NULL
- * @retval the address from the chip database, set by
+ * @retval the address from the chip table, set by
  *         stlink_load_device_params(); 0 if @p sl is NULL or the target has no
- *         OTP area in the chip database
+ *         OTP area in the chip table
  */
 STLINK_API
 stm32_addr_t stlink_get_otp_base(const stlink_t *sl);
 
 /**
- * @brief  Size of the OTP area of the target (stlink_t::otp_size).
+ * @brief  Size of the OTP area of the target (stlink_t::rm.device.otp_size).
  * @param  sl device handle, may be NULL
- * @retval the size in bytes from the chip database, set by
+ * @retval the size in bytes from the chip table, set by
  *         stlink_load_device_params(); 0 if @p sl is NULL
  */
 STLINK_API
 uint32_t stlink_get_otp_size(const stlink_t *sl);
 
 /**
- * @brief  Additional features of the target (stlink_t::chip_flags).
+ * @brief  Additional features of the target, from stlink_t::rm.
  * @param  sl device handle, may be NULL
- * @retval CHIP_F_* bits from the chip database, set by
- *         stlink_load_device_params(), which also determines
- *         CHIP_F_HAS_DUAL_BANK from the flash size and option bytes on some
- *         devices; 0 if @p sl is NULL
+ * @retval CHIP_F_HAS_DUAL_BANK if rm.device.dualbank is set (by the RM, or by
+ *         stlink_load_device_params() from the flash size and option bytes on
+ *         some devices), CHIP_F_HAS_SWO_TRACING if the RM has a trace port
+ *         (rm.trace.port_base); 0 if @p sl is NULL
  */
 STLINK_API
 uint32_t stlink_get_chip_flags(const stlink_t *sl);
@@ -1092,18 +1092,18 @@ STLINK_API
 int32_t stlink_set_flash_size(stlink_t *sl, uint32_t flash_size);
 
 /**
- * @brief  Set the flash page size of the target (stlink_t::flash_pgsz).
+ * @brief  Set the flash page size of the target (stlink_t::rm.device.flash_pagesize).
  * @param  sl       device handle, may be NULL
  * @param  pagesize page size in bytes, e.g. a value read before with
  *                  stlink_get_flash_pagesize()
  * @retval 0 on success, -1 if @p sl is NULL, @p pagesize is 0, or
  *         stlink_t::flash_base + @p pagesize exceeds 0xffffffff;
- *         stlink_t::flash_pgsz is unchanged then
+ *         stlink_t::rm.device.flash_pagesize is unchanged then
  * @note   On devices with sectors of different size (STM32F2, F4, F7)
  *         stlink_calculate_pagesize() overwrites the value with the size of the
  *         sector it calculated; use this function to restore the previous value
  *         afterwards (as st-util does). stlink_load_device_params() (also called
- *         by stlink_target_connect()) sets it from the chip database again. The
+ *         by stlink_target_connect()) sets it from the chip table again. The
  *         flash erase and write functions use the page size to address the
  *         pages: a value that does not match the target makes them erase or
  *         program the wrong pages.

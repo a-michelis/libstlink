@@ -1,0 +1,5 @@
+# WL3x.chip - STM32WL3x device
+
+dev_type                            WL3x
+chip_id                             0x027         // STM32_CHIPID_WL3x
+rm                                  0511          // was flash_type WB0

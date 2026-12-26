@@ -102,7 +102,7 @@ static const struct wdg_freeze wdg_freeze[] = {
 static void stop_wdg_in_debug(stlink_t *sl) {
     // F1_XL shares the rows of F0_F1_F3
     const enum stm32_flash_type flash_type =
-        (sl->flash_type == STM32_FLASH_TYPE_F1_XL) ? STM32_FLASH_TYPE_F0_F1_F3 : sl->flash_type;
+        (sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL) ? STM32_FLASH_TYPE_F0_F1_F3 : sl->rm.flash.type;
     uint32_t reg = 0;
     uint32_t mask = 0;
     uint32_t value;

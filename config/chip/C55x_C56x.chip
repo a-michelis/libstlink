@@ -1,0 +1,8 @@
+# C55x_C56x.chip - STM32C55x / STM32C56x device
+
+dev_type                            STM32C55x_C56x
+chip_id                             0x44e         // STM32_CHIPID_C55x_C56x
+rm                                  0522          // was flash_type C5
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x20000       // 128 KB

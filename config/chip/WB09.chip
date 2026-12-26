@@ -1,0 +1,5 @@
+# WB09.chip - STM32WB09 device
+
+dev_type                            STM32WB09
+chip_id                             0x032         // STM32_CHIPID_WB09
+rm                                  0505          // was flash_type WB0

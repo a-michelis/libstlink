@@ -1,0 +1,79 @@
+# rm0492.rm - STM32H503
+rm                                  0492
+
+device.flash_size_reg               -
+device.flash_pagesize               -
+device.sram_size                    -
+device.bootrom_base                 -
+device.bootrom_size                 -
+device.option_base                  -
+device.option_size                  -
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     -
+flash.type                          H5            // the flash type the code branches on
+
+flash.bank1.cr                      0x40022028    // FLASH_NSCR
+flash.bank1.sr                      0x40022020    // FLASH_NSSR
+flash.bank1.keyr                    0x40022004    // FLASH_NSKEYR
+flash.bank1.ar                      -
+flash.bank1.ccr                     0x40022030    // FLASH_NSCCR
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00000001    // BSY; todo pass2: the RM also wants WBNE and DBNE (0x0000000B)
+flash.status.ready_mask             -
+flash.status.error_mask             0x00FE0000
+flash.status.wrperr_mask            0x00020000
+flash.status.progerr_mask           0x00040000
+flash.status.pgaerr_mask            0x00080000
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 0
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x4002201C
+flash.option.keyr                   0x4002200C    // FLASH_OPTKEYR
+flash.option.lock_bit               0             // OPTLOCK
+flash.option.write_enable           false
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             sector
+flash.erase_page.enable_bit         2             // SER
+flash.erase_page.index              6 8           // SNB
+flash.erase_page.bank_bit           31            // BKSEL
+flash.erase_page.clear_with_select  0x00008002    // PG, MER
+flash.erase_page.enable_first       false
+flash.erase_page.start_bit          5             // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000004    // SER
+flash.erase_page.map                -             // not implemented yet; will be h5_sector_map
+
+flash.program.pg_bit                1             // PG
+
+flash.mass_erase.mask               0x00008000
+
+trace.port.impl                     -             // not implemented yet; will be tpiu
+trace.port.base                     0xE0040000    // TPIU
+trace.port.funnel                   -
+trace.dbgmcu.cr                     0x44024004    // DBGMCU_CR
+trace.dbgmcu.set                    0x00000036    // STOP, STANDBY, TRACE_IOEN, TRACE_CLKEN
+trace.dbgmcu.clear                  0x000000C0    // TRACE_MODE
+
+# todo: no chip file yet
+# todo: no chip file; device values not known yet
+# todo: no chip file; trace set by core, not checked

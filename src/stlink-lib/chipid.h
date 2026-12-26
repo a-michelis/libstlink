@@ -61,6 +61,7 @@ void stlink_init(const char *dir_to_scan);
  * The RM table of the library, as loaded by stlink_init(). An application may
  * add an RM to it with rm_table_add().
  * @ingroup api_chipid
+ * @retval the RM table, never NULL; empty before stlink_init()
  */
 STLINK_API
 RmTable *stlink_rm_table(void);
@@ -70,9 +71,12 @@ RmTable *stlink_rm_table(void);
  * may add a chip to it with chip_table_add(); its Chip::rm is a complete copy,
  * the RM need not be in the RM table.
  * @ingroup api_chipid
+ * @retval the chip table, never NULL; empty before stlink_init()
  */
 STLINK_API
 ChipTable *stlink_chip_table(void);
+
+/** @} */
 
 /**
  * @brief  Load the RM files and the chip files (the name of v1.9.0).

@@ -1,0 +1,76 @@
+# rm0041.rm - STM32F100 value line
+# Same flash controller as RM0008.
+rm                                  0041
+
+device.flash_size_reg               0x1ffff7e0
+device.flash_pagesize               0x800         // default of 2 chips; others override; 2 KB
+device.sram_size                    0x8000        // default of 2 chips; others override; 32 KB
+device.bootrom_base                 0x1ffff000
+device.bootrom_size                 0x800         // 2 KB
+device.option_base                  0x1ffff800    // STM32_OPTION_BYTES_BASE_F0
+device.option_size                  0x10          // 16 B
+device.otp_base                     -
+device.otp_size                     -
+device.dualbank                     false
+flash.type                          F0_F1_F3      // the flash type the code branches on
+
+flash.bank1.cr                      0x40022010    // FLASH_CR
+flash.bank1.sr                      0x4002200C    // FLASH_SR
+flash.bank1.keyr                    0x40022004    // FLASH_KEYR
+flash.bank1.ar                      0x40022014    // FLASH_AR
+flash.bank1.ccr                     -
+
+flash.bank2.cr                      -
+flash.bank2.sr                      -
+flash.bank2.keyr                    -
+flash.bank2.ar                      -
+flash.bank2.ccr                     -
+
+flash.status.busy_mask              0x00000001    // BSY
+flash.status.ready_mask             -
+flash.status.error_mask             0x00000014    // WRPRTERR, PGERR
+flash.status.wrperr_mask            0x00000010
+flash.status.progerr_mask           0x00000004
+flash.status.pgaerr_mask            -
+
+flash.lock.kind                     keyr
+flash.lock.key1                     0x45670123
+flash.lock.key2                     0xCDEF89AB
+flash.lock.prgkeyr                  -
+flash.lock.prgkey1                  -
+flash.lock.prgkey2                  -
+flash.lock.lock_bit                 7
+flash.lock.per_bank                 false
+
+flash.option.cr                     0x40022010
+flash.option.keyr                   0x40022008    // FLASH_OPTKEYR
+flash.option.lock_bit               9             // OPTWRE
+flash.option.write_enable           true
+
+flash.secure.cr                     -
+flash.secure.sr                     -
+flash.secure.keyr                   -
+flash.secure.error_mask             -
+
+flash.erase_page.impl               -             // not implemented yet; will be cr_erase_page
+flash.erase_page.select             address
+flash.erase_page.enable_bit         1             // PER
+flash.erase_page.index              -
+flash.erase_page.bank_bit           -
+flash.erase_page.clear_with_select  0x00000001    // PG
+flash.erase_page.enable_first       true
+flash.erase_page.start_bit          6             // STRT
+flash.erase_page.command            -
+flash.erase_page.clear_after        0x00000002    // PER
+flash.erase_page.map                -             // not implemented yet; will be f1_bank_map
+
+flash.program.pg_bit                0             // PG
+
+flash.mass_erase.mask               0x00000004
+
+trace.port.impl                     -             // not implemented yet; will be tpiu
+trace.port.base                     0xE0040000    // TPIU
+trace.port.funnel                   -
+trace.dbgmcu.cr                     0xE0042004    // DBGMCU_CR
+trace.dbgmcu.set                    0x00000027    // SLEEP, STOP, STANDBY, TRACE_IOEN, async
+trace.dbgmcu.clear                  0x000000C0    // TRACE_MODE

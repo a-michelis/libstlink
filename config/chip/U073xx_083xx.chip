@@ -1,0 +1,9 @@
+# U073xx_083xx.chip - STM32U073xx / STM32U083xx device
+
+dev_type                            STM32U073xx_U083xx
+chip_id                             0x489         // STM32_CHIPID_U073xx_U083xx
+rm                                  0503          // was flash_type C0
+
+# overrides of the RM values for this chip
+rm.device.flash_size_reg            0x1fff6ea0
+rm.device.sram_size                 0xa000        // 40 KB

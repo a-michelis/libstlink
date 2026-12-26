@@ -1,0 +1,5 @@
+# WBx0_WBx5.chip - STM32WBx0 / STM32WBx5 device
+
+dev_type                            STM32WBx0_WBx5
+chip_id                             0x495         // STM32_CHIPID_WB55
+rm                                  0434          // was flash_type WB_WL

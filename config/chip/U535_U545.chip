@@ -1,0 +1,5 @@
+# U535_U545.chip - STM32U535 / STM32U545 device
+
+dev_type                            STM32U535_U545
+chip_id                             0x455         // STM32_CHIPID_U535_U545
+rm                                  0456          // was flash_type U5

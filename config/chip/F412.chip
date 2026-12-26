@@ -1,0 +1,5 @@
+# F412.chip - STM32F412 device
+
+dev_type                            STM32F412
+chip_id                             0x441         // STM32_CHIPID_F412
+rm                                  0402          // was flash_type F2_F4

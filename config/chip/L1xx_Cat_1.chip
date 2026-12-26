@@ -1,0 +1,9 @@
+# L1xx_Cat_1.chip - STM32L1xx (Cat.1) device (L100C6 / L100R8 / L100RB)
+
+dev_type                            STM32L1xx_Cat_1
+chip_id                             0x416         // STM32_CHIPID_L1_MD
+rm                                  0038          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.flash_size_reg            0x1ff8004c
+rm.device.sram_size                 0x4000        // 16 KB

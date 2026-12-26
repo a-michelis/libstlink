@@ -1,0 +1,5 @@
+# WB05.chip - STM32WB05 (formerly BlueNRG-LPS) device
+
+dev_type                            STM32WB05
+chip_id                             0x028         // STM32_CHIPID_WB05
+rm                                  0529          // was flash_type WB0; chip file said 0491 (BlueNRG-LPS); RM0529 is the STM32WB05 manual, same JTAG_ID

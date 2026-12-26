@@ -1,0 +1,8 @@
+# C011xx.chip - STM32C011xx device
+
+dev_type                            STM32C011xx
+chip_id                             0x443         // STM32_CHIPID_C011xx
+rm                                  0490          // was flash_type C0
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x1800        // 6 KB

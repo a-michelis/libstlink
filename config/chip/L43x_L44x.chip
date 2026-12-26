@@ -1,0 +1,8 @@
+# L43x_L44x.chip - STM32L43x / STM32L44x device
+
+dev_type                            STM32L43x_L44x
+chip_id                             0x435         // STM32_CHIPID_L43x_L44x
+rm                                  0394          // was flash_type L4
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xc000        // 48 KB

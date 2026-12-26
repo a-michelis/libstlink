@@ -1,0 +1,8 @@
+# L1xx_Cat_5.chip - STM32L1xx (Cat.5) device (L15xxE / L162xE)
+
+dev_type                            STM32L1xx_Cat_5
+chip_id                             0x437         // STM32_CHIPID_L152_RE
+rm                                  0038          // was flash_type L0_L1
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x14000       // 80 KB

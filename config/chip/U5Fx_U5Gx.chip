@@ -1,0 +1,8 @@
+# U5Fx_U5Gx.chip - STM32U5Fx / STM32U5Gx device
+
+dev_type                            STM32U5Fx_U5Gx
+chip_id                             0x476         // STM32_CHIPID_U5Fx_U5Gx
+rm                                  0456          // was flash_type U5
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0x2f4800      // 3026 KB

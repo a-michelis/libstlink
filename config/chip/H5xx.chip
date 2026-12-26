@@ -1,0 +1,8 @@
+# H5xx.chip - STM32H5xx device
+
+dev_type                            STM32H5xx
+chip_id                             0x484         // STM32_CHIPID_H5xx
+rm                                  0481          // was flash_type H5
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xa0000       // 640 KB

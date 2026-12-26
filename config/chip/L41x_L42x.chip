@@ -1,0 +1,5 @@
+# L41x_L42x.chip - STM32L41x / STM32L42x device
+
+dev_type                            STM32L41x_L42x
+chip_id                             0x464         // STM32_CHIPID_L41x_L42x
+rm                                  0394          // was flash_type L4

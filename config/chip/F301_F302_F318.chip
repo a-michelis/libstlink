@@ -1,0 +1,5 @@
+# F301_F302_F318.chip - STM32F3xx device (F301x6/8, F302x6x8, F318x8)
+
+dev_type                            STM32F301_F302_F318
+chip_id                             0x439         // STM32_CHIPID_F3xx_SMALL
+rm                                  0365          // was flash_type F0_F1_F3

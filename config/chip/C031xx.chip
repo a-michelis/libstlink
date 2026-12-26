@@ -1,0 +1,5 @@
+# C031xx.chip - STM32C031xx device
+
+dev_type                            STM32C031xx
+chip_id                             0x453         // STM32_CHIPID_C031xx
+rm                                  0490          // was flash_type C0

@@ -1,0 +1,5 @@
+# C53x_C54x.chip - STM32C53x / STM32C54x device
+
+dev_type                            STM32C53x_C54x
+chip_id                             0x44f         // STM32_CHIPID_C53x_C54x
+rm                                  0522          // was flash_type C5

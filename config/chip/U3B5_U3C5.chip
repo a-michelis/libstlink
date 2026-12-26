@@ -1,0 +1,8 @@
+# U3B5_U3C5.chip - STM32U3B5 / STM32U3C5 device
+
+dev_type                            STM32U3B5_U3C5
+chip_id                             0x42a         // STM32_CHIPID_U3B5_U3C5
+rm                                  0487          // was flash_type U3
+
+# overrides of the RM values for this chip
+rm.device.sram_size                 0xa0000       // 640 KB

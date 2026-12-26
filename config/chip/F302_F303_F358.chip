@@ -1,0 +1,5 @@
+# F302_F303_F358.chip - STM32F3xx device (F302xBxC, F303xB/C, F358)
+
+dev_type                            STM32F302_F303_358
+chip_id                             0x422         // STM32_CHIPID_F3
+rm                                  0316          // was flash_type F0_F1_F3; chip file said 0365; only RM0316 declares DEV_ID 0x422 (.ai/device-map.md)

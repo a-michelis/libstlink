@@ -84,7 +84,7 @@ int32_t stlink_trace_read(stlink_t *sl, uint8_t *buf, uint32_t size);
 
 /**
  * @brief  Enable the trace clock and pins in the family-specific DBGMCU_CR of the target.
- * @param  sl device handle of a connected target (stlink_t::flash_type is evaluated)
+ * @param  sl device handle of a connected target (stlink_t::rm.flash.type is evaluated)
  * @retval 0  on success
  * @retval -1 if the register read or write failed
  * @note   DBGMCU address and bit layout per family:
@@ -106,7 +106,7 @@ int32_t stlink_trace_configure_dbgmcu(stlink_t *sl);
 
 /**
  * @brief  Configure the trace port of the target for asynchronous NRZ (UART-like) SWO output.
- * @param  sl              device handle of a connected target (stlink_t::flash_type is evaluated)
+ * @param  sl              device handle of a connected target (stlink_t::rm.flash.type is evaluated)
  * @param  core_frequency  core clock of the target in Hz; 0 leaves the prescaler
  *                         untouched, e.g. if the firmware sets it itself
  * @param  trace_frequency trace (SWO) frequency in Hz, as for stlink_trace_enable();
@@ -131,7 +131,7 @@ int32_t stlink_trace_configure_port(stlink_t *sl, uint32_t core_frequency,
 
 /**
  * @brief  Read the clock prescaler of the trace port of the target.
- * @param  sl        device handle of a connected target (stlink_t::flash_type is evaluated)
+ * @param  sl        device handle of a connected target (stlink_t::rm.flash.type is evaluated)
  * @param  prescaler receives the prescaler (TPI_ACPR, SWO_CODR on H7): 0 if the
  *                   trace port is not configured or the read failed. The SWO
  *                   frequency is core clock / (prescaler + 1).

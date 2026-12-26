@@ -1,0 +1,5 @@
+# F42x_F43x.chip - STM32F42x / STM32F43x device
+
+dev_type                            STM32F42x_F43x
+chip_id                             0x419         // STM32_CHIPID_F4_HD
+rm                                  0090          // was flash_type F2_F4

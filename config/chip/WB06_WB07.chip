@@ -1,0 +1,5 @@
+# WB06_WB07.chip - STM32WB06 / STM32WB07 (formerly BlueNRG-LP) device
+
+dev_type                            STM32WB06_WB07
+chip_id                             0x01e         // STM32_CHIPID_WB06_WB07
+rm                                  0530          // was flash_type WB0

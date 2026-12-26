@@ -387,7 +387,7 @@ int32_t stlink_flash_loader_init(stlink_t *sl, flash_loader_t *fl) {
     ILOG("Successfully loaded flash loader in sram\n");
 
     // set address of IWDG key register for reset it
-    if(sl->flash_type == STM32_FLASH_TYPE_H7) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_H7) {
         fl->iwdg_kr = STM32H7_WDG_KR;
     } else {
         fl->iwdg_kr = STM32F0_WDG_KR;
@@ -504,10 +504,10 @@ int32_t stlink_flash_loader_write_to_sram(stlink_t *sl, stm32_addr_t* addr, uint
                sl->chip_id == STM32_CHIPID_F09x) {
         loader_code = loader_code_stm32f0;
         loader_size = sizeof(loader_code_stm32f0);
-    } else if(sl->flash_type == STM32_FLASH_TYPE_WB0) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_WB0) {
         loader_code = loader_code_stm32wb0;
         loader_size = sizeof(loader_code_stm32wb0);
-    } else if(sl->flash_type == STM32_FLASH_TYPE_H5) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_H5) {
         loader_code = loader_code_stm32h5;
         loader_size = sizeof(loader_code_stm32h5);
     } else if((sl->chip_id == STM32_CHIPID_L4) ||
@@ -579,7 +579,7 @@ int32_t stlink_flash_loader_write_to_sram(stlink_t *sl, stm32_addr_t* addr, uint
   *         and stop at the end of the data.
   */
 static uint8_t get_flash_loader_block_size(stlink_t *sl) {
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_WB0:
     case STM32_FLASH_TYPE_H5:
     case STM32_FLASH_TYPE_U5:
@@ -652,7 +652,7 @@ int32_t stlink_flash_loader_run(stlink_t *sl, flash_loader_t* fl, stm32_addr_t t
         padded_size = size + (block_size - unaligned_cnt);
     }
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_WB0:
     case STM32_FLASH_TYPE_H5:
     case STM32_FLASH_TYPE_L5:
@@ -671,10 +671,10 @@ int32_t stlink_flash_loader_run(stlink_t *sl, flash_loader_t* fl, stm32_addr_t t
         return (-1);
     }
 
-    if((sl->flash_type == STM32_FLASH_TYPE_F1_XL) && (target >= STM32_F1_FLASH_BANK2_BASE)) {
+    if((sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL) && (target >= STM32_F1_FLASH_BANK2_BASE)) {
         flash_base = FLASH_REGS_BANK2_OFS;
-    } else if (sl->flash_type == STM32_FLASH_TYPE_L5 || sl->flash_type == STM32_FLASH_TYPE_U3 ||
-            sl->flash_type == STM32_FLASH_TYPE_U5) {
+    } else if (sl->rm.flash.type == STM32_FLASH_TYPE_L5 || sl->rm.flash.type == STM32_FLASH_TYPE_U3 ||
+            sl->rm.flash.type == STM32_FLASH_TYPE_U5) {
         flash_base = get_stm32l5_u3_u5_flash_base(sl);
     }
 
@@ -852,7 +852,7 @@ static void set_dma_state(stlink_t *sl, flash_loader_t *fl, int32_t bckpRstr) {
     uint8_t  rcc_count = 1; // Chips that use more than one register for enabling DMAs need to set this accordingly.
     uint32_t value = 0;
 
-    switch (sl->flash_type) {
+    switch (sl->rm.flash.type) {
     case STM32_FLASH_TYPE_C0:
         rcc[0] = STM32C0_RCC_AHBENR;
         rcc_dma_mask[0] = STM32C0_RCC_DMAEN;
@@ -965,9 +965,9 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
     // Clear errors
     clear_flash_error(sl);
 
-    if((sl->flash_type == STM32_FLASH_TYPE_F2_F4) ||
-        (sl->flash_type == STM32_FLASH_TYPE_F7) ||
-        (sl->flash_type == STM32_FLASH_TYPE_L4)) {
+    if((sl->rm.flash.type == STM32_FLASH_TYPE_F2_F4) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_F7) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_L4)) {
         ILOG("Starting Flash write for F2/F4/F7/L4\n");
 
         // Flash loader initialisation
@@ -993,7 +993,7 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
             return (-1);
         }
 
-        if(sl->flash_type == STM32_FLASH_TYPE_L4) {
+        if(sl->rm.flash.type == STM32_FLASH_TYPE_L4) {
             // L4 does not have a byte-write mode
             if(voltage < 1710) {
                 ELOG("Target voltage (%d mV) too low for flash writes!\n", voltage);
@@ -1011,10 +1011,10 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
 
         // set programming mode
         set_flash_cr_pg(sl, BANK_1);
-    } else if(sl->flash_type == STM32_FLASH_TYPE_H5 ||
-            sl->flash_type == STM32_FLASH_TYPE_L5 ||
-            sl->flash_type == STM32_FLASH_TYPE_U3 ||
-            sl->flash_type == STM32_FLASH_TYPE_U5) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_H5 ||
+            sl->rm.flash.type == STM32_FLASH_TYPE_L5 ||
+            sl->rm.flash.type == STM32_FLASH_TYPE_U3 ||
+            sl->rm.flash.type == STM32_FLASH_TYPE_U5) {
         ILOG("Starting Flash write for H5/L5/U3/U5\n");
 
         // H5/L5/U3/U5 programs via an SRAM loader, so it must be staged into SRAM first
@@ -1024,7 +1024,7 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
             return (-1);
         }
 
-        if ((sl->flash_type == STM32_FLASH_TYPE_U3 || sl->flash_type == STM32_FLASH_TYPE_U5) &&
+        if ((sl->rm.flash.type == STM32_FLASH_TYPE_U3 || sl->rm.flash.type == STM32_FLASH_TYPE_U5) &&
                 is_flash_waiting_for_data_write(sl)) {
             ELOG("WDW bit not clear\n");
             return -1;
@@ -1035,11 +1035,11 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
         }
 
         set_flash_cr_pg(sl, BANK_1); // set PG 'allow programming' bit
-    } else if(sl->flash_type == STM32_FLASH_TYPE_WB_WL ||
-               sl->flash_type == STM32_FLASH_TYPE_G0 ||
-               sl->flash_type == STM32_FLASH_TYPE_G4 ||
-               sl->flash_type == STM32_FLASH_TYPE_C5 ||
-               sl->flash_type == STM32_FLASH_TYPE_C0) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_WB_WL ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_G0 ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_G4 ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_C5 ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_C0) {
         ILOG("Starting Flash write for WB/WL/G0/G4/C0/C5\n");
 
         if(unlock_flash_if(sl)) { // unlock flash if necessary
@@ -1047,7 +1047,7 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
         }
 
         set_flash_cr_pg(sl, BANK_1); // set PG 'allow programming' bit
-    } else if(sl->flash_type == STM32_FLASH_TYPE_L0_L1) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_L0_L1) {
         ILOG("Starting Flash write for L0\n");
 
         uint32_t val;
@@ -1067,15 +1067,15 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
             WLOG("stlink_flash_loader_init() == -1\n");
             fl->loader_addr = 0;
         }
-    } else if(sl->flash_type == STM32_FLASH_TYPE_WB0) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_WB0) {
         ILOG("Starting Flash write for WB0\n");
 
         if(stlink_flash_loader_init(sl, fl) == -1) {
             ELOG("stlink_flash_loader_init() == -1\n");
             return (-1);
         }
-    } else if((sl->flash_type == STM32_FLASH_TYPE_F0_F1_F3) ||
-               (sl->flash_type == STM32_FLASH_TYPE_F1_XL)) {
+    } else if((sl->rm.flash.type == STM32_FLASH_TYPE_F0_F1_F3) ||
+               (sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL)) {
         ILOG("Starting Flash write for VL/F0/F3/F1_XL\n");
 
         // flash loader initialisation
@@ -1091,7 +1091,7 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
 
         // set programming mode
         set_flash_cr_pg(sl, BANK_1);
-        if(sl->flash_type == STM32_FLASH_TYPE_F1_XL) {
+        if(sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL) {
             set_flash_cr_pg(sl, BANK_2);
         }
     } else { // STM32H7 (an unknown flash type has no status register and has ended at the wait above)
@@ -1102,13 +1102,13 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
         }
 
         set_flash_cr_pg(sl, BANK_1); // set programming mode
-        if(sl->chip_flags & CHIP_F_HAS_DUAL_BANK) {
+        if(sl->rm.device.dualbank) {
             set_flash_cr_pg(sl, BANK_2);
         }
         if(sl->chip_id != STM32_CHIPID_H7Ax) {
             // set parallelism
             write_flash_cr_psiz(sl, 3 /* 64 bit */, BANK_1);
-            if(sl->chip_flags & CHIP_F_HAS_DUAL_BANK) {
+            if(sl->rm.device.dualbank) {
                 write_flash_cr_psiz(sl, 3 /* 64 bit */, BANK_2);
             }
         }
@@ -1129,7 +1129,7 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
   * @param  block Programming unit in bytes: a word (STM32L0/L1), a double word
   *               (STM32C0, G0, G4, WB/WL), a row of 16 bytes (STM32C5) or a
   *               block of 64 bytes (STM32H7)
-  * @retval 0 on success, -1 on error (stlink_t::flash_pgsz is not 0, checked
+  * @retval 0 on success, -1 on error (stlink_t::rm.device.flash_pagesize is not 0, checked
   *         by the caller)
   * @note   No byte behind @p base + @p len is read: a partial last unit is
   *         completed with the erased value. A unit of up to 8 bytes is written
@@ -1146,10 +1146,10 @@ int32_t stlink_flashloader_start(stlink_t *sl, flash_loader_t *fl) {
   */
 static int32_t write_direct(stlink_t *sl, stm32_addr_t addr, const uint8_t *base, uint32_t off, uint32_t len,
                             uint32_t block) {
-    const bool is_c5 = (sl->flash_type == STM32_FLASH_TYPE_C5);
-    const bool is_h7 = (sl->flash_type == STM32_FLASH_TYPE_H7);
+    const bool is_c5 = (sl->rm.flash.type == STM32_FLASH_TYPE_C5);
+    const bool is_h7 = (sl->rm.flash.type == STM32_FLASH_TYPE_H7);
     // total number of pages for the progress: STM32C5 counts the completed last row
-    const uint32_t pages = (is_c5 ? (len + block - 1) / block * block : len) / sl->flash_pgsz;
+    const uint32_t pages = (is_c5 ? (len + block - 1) / block * block : len) / sl->rm.device.flash_pagesize;
     const uint8_t erased_pattern = stlink_get_erased_pattern(sl);
     uint8_t data[64];
 
@@ -1159,8 +1159,8 @@ static int32_t write_direct(stlink_t *sl, stm32_addr_t addr, const uint8_t *base
         memcpy(data, base + off, chunk);
         memset(data + chunk, erased_pattern, block - chunk);
 
-        if(!is_h7 && (off % sl->flash_pgsz) >= (sl->flash_pgsz - block)) {
-            stlink_progress_write(sl, STLINK_PROGRESS_UNIT_PAGES, off / sl->flash_pgsz + 1, pages, false);
+        if(!is_h7 && (off % sl->rm.device.flash_pagesize) >= (sl->rm.device.flash_pagesize - block)) {
+            stlink_progress_write(sl, STLINK_PROGRESS_UNIT_PAGES, off / sl->rm.device.flash_pagesize + 1, pages, false);
         }
 
         if(block > 8) {
@@ -1203,7 +1203,7 @@ static int32_t write_direct(stlink_t *sl, stm32_addr_t addr, const uint8_t *base
   *         unit (word on STM32L0/L1, 64 byte block on STM32H7, loader block on
   *         the devices with a flash loader) is completed with the erased value
   *         (stlink_get_erased_pattern()).
-  * @note   A page size of 0 (stlink_t::flash_pgsz) is rejected as
+  * @note   A page size of 0 (stlink_t::rm.device.flash_pagesize) is rejected as
   *         STLINK_ERR_PARAM: the STM32F0/F1/F3 path stepped through the data
   *         by pages and never ended, the progress output of other families
   *         divided by it.
@@ -1213,24 +1213,24 @@ static int32_t write_direct(stlink_t *sl, stm32_addr_t addr, const uint8_t *base
   */
 int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t addr, uint8_t *base, uint32_t len) {
     uint32_t off;
-    bool is_exclusively_otp = addr >= sl->otp_base && addr < sl->otp_base + sl->otp_size;
+    bool is_exclusively_otp = addr >= sl->rm.device.otp_base && addr < sl->rm.device.otp_base + sl->rm.device.otp_size;
     bool is_exclusively_flash = addr >= sl->flash_base && addr < sl->flash_base + sl->flash_size;
 
-    if(sl->flash_pgsz == 0) {
+    if(sl->rm.device.flash_pagesize == 0) {
         ELOG("Flash page size unknown, not sure how to write\n");
         stlink_set_error(sl, STLINK_ERR_PARAM);
         return (-1);
     }
 
-    if((sl->flash_type == STM32_FLASH_TYPE_F2_F4) ||
-        (sl->flash_type == STM32_FLASH_TYPE_F7) ||
-        (sl->flash_type == STM32_FLASH_TYPE_L4) ||
-        (sl->flash_type == STM32_FLASH_TYPE_H5) ||
-        (sl->flash_type == STM32_FLASH_TYPE_L5) ||
-        (sl->flash_type == STM32_FLASH_TYPE_U3) ||
-        (sl->flash_type == STM32_FLASH_TYPE_U5) ||
-        (sl->flash_type == STM32_FLASH_TYPE_WB0 && is_exclusively_flash)) {
-        uint32_t buf_size = sl->sram_size - 0x1000;
+    if((sl->rm.flash.type == STM32_FLASH_TYPE_F2_F4) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_F7) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_L4) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_H5) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_L5) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_U3) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_U5) ||
+        (sl->rm.flash.type == STM32_FLASH_TYPE_WB0 && is_exclusively_flash)) {
+        uint32_t buf_size = sl->rm.device.sram_size - 0x1000;
         buf_size = buf_size > 0x8000 ? 0x8000 : buf_size;
         for(off = 0; off < len;) {
             uint32_t size = len - off > buf_size ? buf_size : len - off;
@@ -1242,7 +1242,7 @@ int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t 
 
             off += size;
         }
-    } else if(sl->flash_type == STM32_FLASH_TYPE_C5) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_C5) {
         // C5 programs flash in 16-byte (128-bit) rows (RM0522; matches the DFP mem_loader_program)
         if(len % 16 != 0) { WLOG("Aligning data size to 16 bytes\n"); }
 
@@ -1251,20 +1251,20 @@ int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t 
         if(write_direct(sl, addr, base, 0, len, 16)) {
             return (-1);
         }
-    } else if(sl->flash_type == STM32_FLASH_TYPE_WB_WL ||
-               sl->flash_type == STM32_FLASH_TYPE_G0 ||
-               sl->flash_type == STM32_FLASH_TYPE_G4 ||
-               sl->flash_type == STM32_FLASH_TYPE_C0) {
-        DLOG("Starting %3u page write\n", len / sl->flash_pgsz);
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_WB_WL ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_G0 ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_G4 ||
+               sl->rm.flash.type == STM32_FLASH_TYPE_C0) {
+        DLOG("Starting %3u page write\n", len / sl->rm.device.flash_pagesize);
 
         if(write_direct(sl, addr, base, 0, len, 8)) {
             return (-1);
         }
-    } else if(sl->flash_type == STM32_FLASH_TYPE_L0_L1) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_L0_L1) {
         uint32_t flash_regs_base = get_stm32l0_flash_base(sl);
         uint32_t pagesize = (flash_regs_base == STM32_FLASH_L0_REGS_ADDR)? L0_WRITE_BLOCK_SIZE : L1_WRITE_BLOCK_SIZE;
 
-        DLOG("Starting %3u page write\n", len / sl->flash_pgsz);
+        DLOG("Starting %3u page write\n", len / sl->rm.device.flash_pagesize);
 
         off = 0;
 
@@ -1280,11 +1280,11 @@ int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t 
         if(write_direct(sl, addr, base, off, len, sizeof(uint32_t))) {
             return (-1);
         }
-    } else if((sl->flash_type == STM32_FLASH_TYPE_F0_F1_F3) || (sl->flash_type == STM32_FLASH_TYPE_F1_XL)) {
+    } else if((sl->rm.flash.type == STM32_FLASH_TYPE_F0_F1_F3) || (sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL)) {
         int32_t write_block_count = 0;
-        for(off = 0; off < len; off += sl->flash_pgsz) {
+        for(off = 0; off < len; off += sl->rm.device.flash_pagesize) {
             // adjust last write size
-            uint32_t size = len - off > sl->flash_pgsz ? sl->flash_pgsz : len - off;
+            uint32_t size = len - off > sl->rm.device.flash_pagesize ? sl->rm.device.flash_pagesize : len - off;
 
             // unlock and set programming mode
             if(unlock_flash_if(sl)) {
@@ -1304,10 +1304,10 @@ int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t 
             // show progress; writing procedure is slow and previous errors are
             // misleading
             stlink_progress_write(sl, STLINK_PROGRESS_UNIT_PAGES, ++write_block_count,
-                                  (len + sl->flash_pgsz - 1) / sl->flash_pgsz, true);
+                                  (len + sl->rm.device.flash_pagesize - 1) / sl->rm.device.flash_pagesize, true);
         }
         stlink_progress_event(sl, STLINK_PROGRESS_WRITE_DONE, true);
-    } else if(sl->flash_type == STM32_FLASH_TYPE_H7) {
+    } else if(sl->rm.flash.type == STM32_FLASH_TYPE_H7) {
         /* Program STM32H7x in blocks of 64 bytes, a whole number of flash words on every line:
          * 2 flash words of 256 bits on STM32H742/743/750/753 (RM0433 Rev 9), STM32H745/747/755/757
          * (RM0399 Rev 5) and STM32H723/725/730/733/735 (RM0468 Rev 3), 4 flash words of 128 bits
@@ -1317,7 +1317,7 @@ int32_t stlink_flashloader_write(stlink_t *sl, flash_loader_t *fl, stm32_addr_t 
         if(write_direct(sl, addr, base, 0, len, 64)) {
             return (-1);
         }
-    } else if((sl->flash_type == STM32_FLASH_TYPE_WB0) && is_exclusively_otp) {
+    } else if((sl->rm.flash.type == STM32_FLASH_TYPE_WB0) && is_exclusively_otp) {
         // WB0 OTP area can not be written with BURSTWRITE as implemented in flashloader
         // Writes are done as 32bit words, out of bounds bytes are written as 0xFF (no change to flash)
         for(off = 0; off < len; ) {
@@ -1396,17 +1396,17 @@ int32_t stlink_flashloader_stop(stlink_t *sl, flash_loader_t *fl) {
     uint32_t dhcsr;
     int32_t ret = 0;
 
-    if(sl->flash_type == STM32_FLASH_TYPE_L4) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_L4) {
         stlink_l4_sync_pempty(sl);
     }
 
-    if(sl->flash_type == STM32_FLASH_TYPE_L0_L1) {
+    if(sl->rm.flash.type == STM32_FLASH_TYPE_L0_L1) {
         // reset lock bits; without the current value of FLASH_PECR nothing is written to it
         ret = lock_flash_l0(sl, get_stm32l0_flash_base(sl));
-    } else if(sl->flash_type != STM32_FLASH_TYPE_WB0 && sl->flash_type != STM32_FLASH_TYPE_UNKNOWN) {
+    } else if(sl->rm.flash.type != STM32_FLASH_TYPE_WB0 && sl->rm.flash.type != STM32_FLASH_TYPE_UNKNOWN) {
         clear_flash_cr_pg(sl, BANK_1);
-        if((sl->flash_type == STM32_FLASH_TYPE_H7 && sl->chip_flags & CHIP_F_HAS_DUAL_BANK) ||
-            sl->flash_type == STM32_FLASH_TYPE_F1_XL) {
+        if((sl->rm.flash.type == STM32_FLASH_TYPE_H7 && sl->rm.device.dualbank) ||
+            sl->rm.flash.type == STM32_FLASH_TYPE_F1_XL) {
             clear_flash_cr_pg(sl, BANK_2);
         }
         lock_flash(sl);
