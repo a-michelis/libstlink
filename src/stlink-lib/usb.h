@@ -212,7 +212,7 @@ uint32_t stlink_serial(struct libusb_device_handle *handle, struct libusb_device
  * bytes). ST-LINK/V1, V2, V2-1 and V3 are supported.
  *
  * Sets the log level to @p verbose, unless the application has set one with
- * stlink_log_set_level(). Call stlink_init_chipids() before, otherwise the target
+ * stlink_log_set_level(). Call stlink_init() before, otherwise the target
  * cannot be identified.
  *
  * @note A handle is also returned if the target could not be identified (e.g.

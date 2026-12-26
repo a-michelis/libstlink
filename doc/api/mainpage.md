@@ -45,7 +45,7 @@ Program a binary file into the flash of the first ST-LINK found:
 
 int main(void) {
     stlink_log_set_level(STLINK_LOG_WARN);  // log level of the application (default: debug)
-    stlink_init_chipids(NULL);              // load the chip database before opening a device
+    stlink_init(NULL);                      // load the chip database before opening a device
 
     stlink_t *sl = stlink_open_usb(UWARN, CONNECT_NORMAL, NULL, 0);
     if(sl == NULL) { return 1; }            // no ST-LINK found
@@ -62,6 +62,9 @@ int main(void) {
     return err ? 1 : 0;
 }
 ```
+
+@todo stlink_init() will also set the initial log level, so that the separate
+stlink_log_set_level() call above is no longer needed for it.
 
 Build against the installed library with pkg-config (`stlink.pc`; for linking the static library,
 `--static` adds libusb-1.0 and, where the library was linked with them, the thread library and
@@ -120,7 +123,7 @@ include directory, except on Windows) and the libusb headers, which `usb.h` need
   the target at the reset vector of the written image when they are done.
 - **Threads:** a handle must not be used by more than one thread at a time.
   Different handles can be used in parallel (stlink_probe_usb() does so
-  itself). The chip database (stlink_init_chipids()) and the logging configuration
+  itself). The chip database (stlink_init()) and the logging configuration
   are process wide: set them up once, before opening devices.
 - **Output:** the library does not print to stdout or stderr when the
   application has set a log handler (stlink_log_set_handler()) and a progress

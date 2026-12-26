@@ -148,7 +148,7 @@ libstlink.so.1 libstlink1 #MINVER#
  stlink_get_system_memory_base@Base 1.9.1
  stlink_get_system_memory_size@Base 1.9.1
  stlink_get_version@Base 1.9.1
- stlink_init_chipids@Base 1.9.1
+ stlink_init@Base 1.9.1
  stlink_is_core_halted@Base 1.5.0
  stlink_is_secure_flash_addr@Base 1.9.1
  stlink_jtag_reset@Base 1.5.0

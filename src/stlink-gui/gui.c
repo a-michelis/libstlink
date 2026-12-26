@@ -1052,7 +1052,7 @@ static void infobar_response_cb(GtkInfoBar *infobar, gint response, gpointer dat
   * @brief  Private Helper Function
   *         Find the UI file.
   * @retval Path of the file, freed by the caller with g_free()
-  * @note   Beside the program first, as the chip description files (stlink_init_chipids()): the
+  * @note   Beside the program first, as the chip description files (stlink_init()): the
   *         packages and "cmake --install --prefix" install to another prefix than the one at
   *         configure time (STLINK_UI_DIR). The last choice is the working directory.
   */
@@ -1224,7 +1224,7 @@ int32_t main(int32_t argc, char **argv) {
 
     // stderr: messages about the chip description files, nothing about the ST-LINK
     stlink_log_set_level(UINFO);
-    stlink_init_chipids(NULL);
+    stlink_init(NULL);
     stlink_log_set_level(0);
 
     gui = g_object_new(STLINK_TYPE_GUI, NULL);

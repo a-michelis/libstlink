@@ -248,7 +248,7 @@ int32_t main(int32_t argc, char** argv) {
 
     printf("st-util %s\n", STLINK_VERSION);
 
-    stlink_init_chipids(NULL);
+    stlink_init(NULL);
 
     sl = cmdline_open(state.logging_level, state.remote, state.serial, state.connect_mode, state.freq);
     if(sl == NULL) { return (1); }

@@ -185,7 +185,7 @@ static int32_t print_data(int32_t ac, char **av) {
 
     // stderr: messages about the chip description files as with the other tools, nothing about the ST-LINK
     stlink_log_set_level(UINFO);
-    stlink_init_chipids(NULL);
+    stlink_init(NULL);
     stlink_log_set_level(0);
 
     // probe needs all devices unclaimed (local only; a remote serves one device)

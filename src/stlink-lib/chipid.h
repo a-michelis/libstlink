@@ -72,9 +72,9 @@ struct stlink_chipid_params *stlink_chipid_get_params(uint32_t chipid);
  *         strings it points to must stay valid. The library never frees it.
  *         Adding an entry that is already in the database is ignored.
  * @note   The entry is put in front of the database and takes precedence over
- *         an entry with the same chip_id. stlink_init_chipids() replaces the
+ *         an entry with the same chip_id. stlink_init() replaces the
  *         database including the entries added here: add them after
- *         stlink_init_chipids(), or do not call stlink_init_chipids() at all.
+ *         stlink_init(), or do not call stlink_init() at all.
  *         Not thread safe.
  * @param  params parameters of the device, the member next is set by this
  *                function; NULL is ignored
@@ -126,17 +126,17 @@ void process_chipfile(char *fname);
  *                     not changed by the function
  */
 STLINK_API
-void stlink_init_chipids(const char *dir_to_scan);
+void stlink_init(const char *dir_to_scan);
 
 /**
  * @brief  Load the chip database from the chip description files (*.chip).
- * @deprecated Use stlink_init_chipids().
+ * @deprecated Use stlink_init().
  * @ingroup api_legacy
  * @param  dir_to_scan directory with chip description files, or NULL or "" to search the default locations
  * @note   The parameter is const char * since v1.9.1 (char * in v1.9.0): callers
  *         passing a char * compile unchanged, the binary interface is the same.
  */
-STLINK_DEPRECATED("use stlink_init_chipids()")
+STLINK_DEPRECATED("use stlink_init()")
 STLINK_API
 void init_chipids(const char *dir_to_scan);
 

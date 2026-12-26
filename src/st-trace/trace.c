@@ -526,7 +526,7 @@ int32_t main(int32_t argc, char **argv) {
     }
 
     // Only now: --help and --version need no chip description files
-    stlink_init_chipids(NULL);
+    stlink_init(NULL);
 
     stlink_t *stlink = cmdline_open(settings.logging_level, settings.remote, settings.serial_number,
                                     CONNECT_HOT_PLUG, 0);

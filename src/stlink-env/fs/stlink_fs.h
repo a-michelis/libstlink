@@ -35,7 +35,7 @@ extern "C" {
 bool stlink_exe_dir(char *buf, size_t len);
 
 /**
- * Read every chip description file (*.chip) in a directory, see stlink_init_chipids().
+ * Read every chip description file (*.chip) in a directory, see stlink_init().
  * @ingroup api_internal
  * @param dir the directory
  * @return    false if it held none, including when @p dir cannot be read at all

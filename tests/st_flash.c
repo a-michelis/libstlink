@@ -846,7 +846,7 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
 
     if(open_from_chip) {
         // st-flash has loaded the chip descriptions it found, which depends on the build type
-        stlink_init_chipids(TEST_CHIPS_DIR);
+        stlink_init(TEST_CHIPS_DIR);
 
         if(stlink_load_device_params(sl) != 0) {
             free(sl);
@@ -870,7 +870,7 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
 static const struct stlink_chipid_params *chip_setup(uint32_t chip_id, uint32_t flash_kb) {
     const struct stlink_chipid_params *params;
 
-    stlink_init_chipids(TEST_CHIPS_DIR);
+    stlink_init(TEST_CHIPS_DIR);
     params = stlink_chipid_get_params(chip_id);
     mock_setup();
 
@@ -1731,7 +1731,7 @@ static void check_pgsz0_chip_file(void) {
                "otp_base 0x1fff7000\n"
                "otp_size 0x400\n");
     fclose(f);
-    stlink_init_chipids(chips);
+    stlink_init(chips);
 
     mock_setup();
     sl = calloc(1, sizeof(stlink_t));
@@ -2877,7 +2877,7 @@ static void check_loader_selection(void) {
     uint32_t n, with_loader = 0, differ = 0;
     stlink_t *sl;
 
-    stlink_init_chipids(TEST_CHIPS_DIR);
+    stlink_init(TEST_CHIPS_DIR);
     n = list_chip_ids(ids, MAX_CHIPS);
     CHECK(n > 0);
 

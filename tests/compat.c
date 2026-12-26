@@ -293,7 +293,7 @@ static void check_chip_files(void) {
 
     stlink_log_set_level(STLINK_LOG_WARN);
     stlink_log_set_handler(count_messages, &count);
-    stlink_init_chipids(CHIPS_DIR);
+    stlink_init(CHIPS_DIR);
     stlink_log_set_handler(NULL, NULL);
 
     CHECK(flash_type_of(STM32_CHIPID_L5x2xx) == STM32_FLASH_TYPE_L5);

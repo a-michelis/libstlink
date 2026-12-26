@@ -177,7 +177,7 @@ int32_t main(int32_t ac, char** av) {
     stlink_log_set_level(o.log_level);
 
     printf("st-flash %s\n", STLINK_VERSION);
-    stlink_init_chipids(NULL);
+    stlink_init(NULL);
 
     sl = cmdline_open(o.log_level, o.remote, (const char *) o.serial, o.connect, o.freq);
     if(sl == NULL) { return (-1); }

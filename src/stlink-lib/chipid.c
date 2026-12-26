@@ -248,7 +248,7 @@ static const char *const chips_rel_dirs[] = {
  * @param  dir_to_scan directory with chip description files, or NULL or "" to search the default locations
  * @retval None
  */
-void stlink_init_chipids(const char *dir_to_scan) {
+void stlink_init(const char *dir_to_scan) {
     char exe[1024];
     const char *from_env;
 
@@ -298,10 +298,10 @@ void stlink_init_chipids(const char *dir_to_scan) {
  * @brief  Load the chip database from the chip description files (deprecated name).
  * @param  dir_to_scan directory with chip description files, or NULL or "" to search the default locations
  * @retval None
- * @note   Kept for binary and source compatibility with v1.9.0, see stlink_init_chipids().
+ * @note   Kept for binary and source compatibility with v1.9.0, see stlink_init().
  *         A pointer to a qualified type has the same representation (C11 6.2.5p28),
  *         so the const of the parameter does not change the binary interface.
  */
 void init_chipids(const char *dir_to_scan) {
-    stlink_init_chipids(dir_to_scan);
+    stlink_init(dir_to_scan);
 }

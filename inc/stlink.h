@@ -555,7 +555,7 @@ int32_t stlink_target_connect(stlink_t *sl, enum connect_type connect);
  * Identify the target and load its parameters.
  *
  * Reads the core id, selects the access port of the CPU, reads the chip id and
- * looks it up in the chip database (see stlink_init_chipids()). Fills the target
+ * looks it up in the chip database (see stlink_init()). Fills the target
  * description in @p sl: chip_id, flash_type, flash_base, flash_size,
  * flash_pgsz, sram_base, sram_size, option_base, option_size, otp_base,
  * otp_size, sys_base, sys_size and chip_flags.
