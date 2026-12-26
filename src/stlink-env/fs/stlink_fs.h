@@ -23,8 +23,6 @@
 extern "C" {
 #endif // __cplusplus
 
-#define CHIP_FILE_EXT ".chip"
-
 /**
  * Directory holding the running executable, without a trailing separator.
  * @ingroup api_internal
@@ -33,14 +31,6 @@ extern "C" {
  * @return    false where the platform will not say (or @p buf is too small)
  */
 bool stlink_exe_dir(char *buf, size_t len);
-
-/**
- * Read every chip description file (*.chip) in a directory, see stlink_init().
- * @ingroup api_internal
- * @param dir the directory
- * @return    false if it held none, including when @p dir cannot be read at all
- */
-bool search_for_chips(const char *dir);
 
 /**
  * Call a function for every file in a directory whose name ends with a given extension.

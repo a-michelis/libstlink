@@ -23,7 +23,6 @@
 
 #include <stlink_fs.h>
 
-#include "chipid.h"
 #include "logging.h"
 
 
@@ -49,36 +48,6 @@ bool stlink_exe_dir(char *buf, size_t len) {
     *cut = '\0';
 
     return (true);
-}
-
-bool search_for_chips(const char *dir) {
-    DIR *d = opendir(dir);
-    struct dirent *entry;
-    size_t el = strlen(CHIP_FILE_EXT);
-    bool found = false;
-
-    DLOG("Looking for chip description files in %s\n", dir);
-
-    if(d == NULL) { return (false); }
-
-    while ((entry = readdir(d)) != NULL) {
-        char path[1024];
-        size_t nl = strlen(entry->d_name);
-
-        if((nl <= el) || (strcmp(entry->d_name + nl - el, CHIP_FILE_EXT) != 0)) { continue; }
-
-        if(snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name) >= (int)sizeof(path)) {
-            ELOG("Path too long: %s/%s\n", dir, entry->d_name);
-            continue;
-        }
-
-        process_chipfile(path);
-        found = true;
-    }
-
-    closedir(d);
-
-    return (found);
 }
 
 int stlink_fs_for_each(const char *dir, const char *ext, int (*fn)(const char *path, void *ctx), void *ctx) {

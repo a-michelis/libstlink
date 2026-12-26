@@ -323,6 +323,7 @@ struct stlink_progress {
 typedef void (*stlink_progress_handler_t)(stlink_t *sl, void *user, const struct stlink_progress *progress);
 
 #include "stlink_backend.h"
+#include "rm.h"
 
 /**
  * Handle of an open ST-LINK device and its target (see stlink_t).
@@ -360,33 +361,15 @@ struct _stlink {
     char serial[STLINK_SERIAL_BUFFER_SIZE]; ///< serial number of the ST-LINK as hex string
     int32_t freq; ///< set by stlink_open_usb(), SWD frequency in kHz as requested (0 = default)
 
-    enum stm32_flash_type flash_type;
-    ///< stlink_chipid_params.flash_type, set by stlink_load_device_params(), values: STM32_FLASH_TYPE_xx
-
     stm32_addr_t flash_base; ///< STM32_FLASH_BASE (STM32WB0: STM32WB0_FLASH_BASE), set by stlink_load_device_params(); the secure alias after stlink_flash_secure_enable()
     uint32_t flash_size;     ///< calculated by stlink_load_device_params()
-    uint32_t flash_pgsz;     ///< stlink_chipid_params.flash_pagesize, set by stlink_load_device_params()
 
     /* sram settings */
-    stm32_addr_t sram_base; ///< STM32_SRAM_BASE, set by stlink_load_device_params()
-    uint32_t sram_size;     ///< stlink_chipid_params.sram_size, set by stlink_load_device_params()
-
-    /* option settings */
-    stm32_addr_t option_base; ///< address of the option bytes, set by stlink_load_device_params()
-    uint32_t option_size;     ///< size of the option bytes, set by stlink_load_device_params()
-
-    // bootloader
-    stm32_addr_t sys_base; ///< stlink_chipid_params.bootrom_base, set by stlink_load_device_params()
-    uint32_t sys_size;     ///< stlink_chipid_params.bootrom_size, set by stlink_load_device_params()
+    stm32_addr_t sram_base; ///< STM32_SRAM_BASE, set by stlink_load_device_params(); the size is in rm.device
 
     struct stlink_version_ version; ///< version and features of the ST-LINK, set by stlink_version()
 
-    uint32_t chip_flags; ///< stlink_chipid_params.flags, set by stlink_load_device_params(), values: CHIP_F_xxx
-
     uint32_t max_trace_freq; ///< set by stlink_open_usb()
-
-    uint32_t otp_base; ///< address of the OTP area, set by stlink_load_device_params()
-    uint32_t otp_size; ///< size of the OTP area, set by stlink_load_device_params()
 
     /* TrustZone settings, set by stlink_flash_secure_enable() */
     bool flash_secure;   ///< flash is programmed via the secure flash alias and the secure flash registers
@@ -405,6 +388,13 @@ struct _stlink {
     int32_t last_error;
     ///< category of the last error detected on this handle (enum stlink_error), read it with
     ///< stlink_last_error(), reset it with stlink_clear_error() (internal)
+
+    /* Device description */
+    Rm rm;
+    ///< the RM of the connected chip with the chip's overrides, a copy of its Chip::rm,
+    ///< set by stlink_load_device_params(), which also writes the corrections it reads from
+    ///< the chip into it (page size and dual bank by the option bytes, ...). Holds what used to be
+    ///< flash_type, flash_pgsz, sram_size, option_base/size, sys_base/size, otp_base/size, chip_flags
 };
 
 
