@@ -150,7 +150,7 @@ A failure of chip identification results in one of the following messages:
 
 - `ERROR device.c: Can not connect to target. Please use 'connect under reset' and try again` --> The CPUID register of the core could not be read or does not show ARM as implementer: the target does not respond on the debug interface.
 - `ERROR device.c: Could not find chip id!` --> The core responds, but the chip ID could not be read or is 0.
-- `WARN device.c: unknown chip id! 0x...` --> The chip ID (the 12 bit device ID) was read, but no chip file (`*.chip`, see `config/chip`) describes it: the device is not supported, or the RM and chip files were not found (message `Can't find the RM and chip files`).
+- `WARN device.c: unknown chip id! 0x...` --> The chip ID (the 12 bit device ID) was read, but no chip file (`*.chip`, see `config/chip` and [RM and chip files](config_files.md)) describes it: the device is not supported, or the RM and chip files were not found (message `Can't find the RM and chip files`).
 
 In the first two cases `st-info --probe` displays `chipid: 0x000`. The following problems may lead to them:
 

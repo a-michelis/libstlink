@@ -22,7 +22,7 @@ STM32 targets through them.
 | @ref api_sram_file | files, Intel HEX, SRAM download |
 | @ref api_option_bytes | option bytes and option control registers |
 | @ref api_trace | SWO trace: target configuration and capture |
-| @ref api_chipid | RM and chip tables from the `*.rm` and `*.chip` files |
+| @ref api_chipid | RM and chip tables from the `*.rm` and `*.chip` files (format: `doc/config_files.md`) |
 | @ref api_logging | log messages, log handler and log level |
 | @ref api_progress | progress handler |
 | @ref api_error | category of the last error of a device handle |

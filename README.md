@@ -53,7 +53,7 @@ The STlink toolset includes:
 
 ## Supported operating systems and hardware combinations
 
-Currently known working MCU targets are listed in [supported_devices.md](doc/supported_devices.md).
+Currently known working MCU targets are listed in [supported_devices.md](doc/supported_devices.md). A target that is not listed can be described in an RM and a chip file, see [RM and chip files](doc/config_files.md).
 
 A list of supported operating can be found in [version_support.md](doc/version_support.md).
 
