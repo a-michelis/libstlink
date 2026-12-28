@@ -26,12 +26,14 @@ if (WIN32)
     )
 
     # Include directories containing windows-specific header files
-    # drop-in POSIX header (found by its POSIX name) and the Winsock wrapper
+    # drop-in POSIX headers (found by their POSIX names; unistd.h includes getopt.h) and the
+    # Winsock wrapper
     list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
+                                    ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include
                                     ${CMAKE_CURRENT_SOURCE_DIR}/socket/include/stlink-env)
 
-    list(APPEND STLINK_SOURCES stlink-env/socket/src/win32_socket.c)
-    list(APPEND STLINK_HEADERS stlink-env/socket/include/stlink-env/win32_socket.h)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/socket/src/win32_socket.c)
+    list(APPEND STLINK_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/socket/include/stlink-env/win32_socket.h)
 
 endif()
 
@@ -55,9 +57,9 @@ endif()
 list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/threads/include/stlink-env)
 
 if (WIN32)
-    list(APPEND STLINK_SOURCES stlink-env/threads/src/stlink_threads_win32.c)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/threads/src/stlink_threads_win32.c)
 else ()
-    list(APPEND STLINK_SOURCES stlink-env/threads/src/stlink_threads_posix.c)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/threads/src/stlink_threads_posix.c)
 endif()
 
 
@@ -68,9 +70,9 @@ endif()
 list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/fs/include/stlink-env)
 
 if (WIN32)
-    list(APPEND STLINK_SOURCES stlink-env/fs/src/stlink_fs_win32.c)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/fs/src/stlink_fs_win32.c)
 else ()
-    list(APPEND STLINK_SOURCES stlink-env/fs/src/stlink_fs_posix.c)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/fs/src/stlink_fs_posix.c)
 endif()
 
 
@@ -118,23 +120,23 @@ CHECK_INCLUDE_FILE(sys/mman.h STLINK_HAVE_SYS_MMAN_H)
 if (NOT STLINK_HAVE_SYS_MMAN_H AND WIN32)
     # drop-in sys/mman.h: on the include path only where the system has none
     list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/mman/include)
-    list(APPEND STLINK_SOURCES stlink-env/mman/src/sys_mmap.c)
-    list(APPEND STLINK_SYS_HEADERS stlink-env/mman/include/sys/mman.h)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/mman/src/sys_mmap.c)
+    list(APPEND STLINK_SYS_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/mman/include/sys/mman.h)
 endif()
 
 CHECK_INCLUDE_FILE(sys/time.h STLINK_HAVE_SYS_TIME_H)
 if (NOT STLINK_HAVE_SYS_TIME_H AND WIN32)
     # drop-in sys/time.h: on the include path only where the system has none
     list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/time/include)
-    list(APPEND STLINK_SOURCES stlink-env/time/src/sys_time.c)
-    list(APPEND STLINK_SYS_HEADERS stlink-env/time/include/sys/time.h)
+    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/time/src/sys_time.c)
+    list(APPEND STLINK_SYS_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/time/include/sys/time.h)
 endif()
 
 CHECK_INCLUDE_FILE(unistd.h STLINK_HAVE_UNISTD_H)
 if (STLINK_HAVE_UNISTD_H)
     list(APPEND STLINK_DEFINITIONS -DSTLINK_HAVE_UNISTD_H)
 elseif (WIN32)
-    list(APPEND STLINK_HEADERS stlink-env/unistd/include/unistd.h)
+    list(APPEND STLINK_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include/unistd.h)
 endif()
 
 
