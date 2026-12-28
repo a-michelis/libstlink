@@ -205,10 +205,7 @@ Please refer to the related [cmake documentation](https://cmake.org/cmake/help/l
 | `STLINK_GENERATE_MANPAGES` | `OFF`               | Generate the manpages from `doc/man/*.md` with `pandoc`                  |
 | `STLINK_GENERATE_API_DOCS` | `OFF`               | Add the target `doc-api` (API documentation of stlink-lib, with Doxygen) |
 | `STLINK_API_DOCS_INTERNAL` | `OFF`               | Include the internal functions in the API documentation                  |
-| `STLINK_INCLUDE_PATH`      | `include/stlink` ¹  | Installation directory of the header files                               |
 | `STLINK_UDEV_RULES_DIR`    | `/lib/udev/rules.d` | Installation directory of the udev rules (Linux)                         |
 | `STLINK_MODPROBED_DIR`     | `/etc/modprobe.d`   | Installation directory of `stlink_v1.conf` (Linux)                       |
-
-¹ `include` on Windows; a relative path is below the installation prefix
 
 Author: nightwalker-87

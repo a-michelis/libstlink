@@ -24,7 +24,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
 
 /* === Private Defines === */

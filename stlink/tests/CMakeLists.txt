@@ -53,7 +53,7 @@ foreach (test progress hw read_mem write_mem usb-list)
         target_include_directories(
             test-${test}
             PRIVATE
-                ${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink
+                ${CMAKE_SOURCE_DIR}/stlink/include_pv
         )
     endif()
 endforeach ()

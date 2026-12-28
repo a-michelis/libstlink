@@ -110,20 +110,20 @@
 #include <time.h>
 #include <unistd.h>
 
-#include <stlink.h>
-#include <stlink_error.h>
-#include <calculate.h>
-#include <chipid.h>
-#include <common_flash.h>
-#include <flash_loader.h>
-#include <helper.h>
-#include <logging.h>
-#include <map_file.h>
-#include <option_bytes.h>
-#include <read_write.h>
-#include <usb.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_error.h>
+#include <stlink/calculate.h>
+#include <stlink/chipid.h>
+#include <stlink/common_flash.h>
+#include <stlink/flash_loader.h>
+#include <stlink/helper.h>
+#include <stlink/logging.h>
+#include <stlink/map_file.h>
+#include <stlink/option_bytes.h>
+#include <stlink/read_write.h>
+#include <stlink/usb.h>
 
-#include "stlink_error_internal.h"
+#include <stlink/stlink_error_internal.h>
 #include "test_util.h"
 
 

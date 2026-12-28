@@ -18,11 +18,11 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stm32_register.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32_register.h>
 
-#include <read_write.h>
-#include <usb.h>
+#include <stlink/read_write.h>
+#include <stlink/usb.h>
 
 
 static void usage(void) {

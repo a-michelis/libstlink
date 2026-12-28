@@ -19,8 +19,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <remote.h>
-#include <usb.h>
+#include <stlink/remote.h>
+#include <stlink/usb.h>
 
 #include "cmdline.h"
 

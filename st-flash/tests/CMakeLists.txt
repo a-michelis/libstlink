@@ -24,7 +24,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMPILE_DEFINITIONS main=st_flash_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
     # stlink_error_internal.h, a private header of the library
-    target_include_directories(test-st-flash PRIVATE ${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink)
+    target_include_directories(test-st-flash PRIVATE ${CMAKE_SOURCE_DIR}/stlink/include_pv)
     # the chip descriptions of the source tree, for the checks that use them
     target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/stlink/res/config/chips")
 endif ()

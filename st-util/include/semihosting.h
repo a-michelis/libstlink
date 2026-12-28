@@ -24,10 +24,10 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include <logging.h>
-#include <read_write.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 
 #define SEMIHOST_SYS_OPEN     0x01

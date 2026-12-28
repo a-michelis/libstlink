@@ -32,11 +32,11 @@
 
 
 #if defined(_WIN32)
-#include <win32_socket.h>
+#include <stlink/win32_socket.h>
 #endif
 
-#include "remote.h"
-#include "stlink_error_internal.h"
+#include <stlink/remote.h>
+#include <stlink/stlink_error_internal.h>
 
 
 #define REQ_HDR_LEN 20

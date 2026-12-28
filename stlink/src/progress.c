@@ -15,10 +15,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <stlink.h>
-#include "progress.h"
+#include <stlink/stlink.h>
+#include <stlink/progress.h>
 
-#include "md5.h"
+#include <stlink/md5.h>
 
 
 void stlink_set_progress_handler(stlink_t *sl, stlink_progress_handler_t handler, void *user) {

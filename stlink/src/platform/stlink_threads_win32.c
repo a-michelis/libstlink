@@ -21,7 +21,7 @@
 
 #include <process.h>
 
-#include "stlink_threads.h"
+#include <stlink/stlink_threads.h>
 
 
 /*

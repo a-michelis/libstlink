@@ -27,7 +27,7 @@
  */
 
 
-#include "lib_md5.h"
+#include <stlink/lib_md5.h>
 
 
 /* INTERNAL FUNCTIONS */

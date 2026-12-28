@@ -12,17 +12,17 @@
   */
 
 
-#include "flash_loader.h"
+#include <stlink/flash_loader.h>
 
-#include "common_flash.h"
-#include "common_flash_internal.h"
-#include "helper.h"
-#include "logging.h"
-#include "progress.h"
-#include "read_write.h"
-#include "stlink.h"
-#include "stlink_error_internal.h"
-#include "stm32.h"
+#include <stlink/common_flash.h>
+#include <stlink/common_flash_internal.h>
+#include <stlink/helper.h>
+#include <stlink/logging.h>
+#include <stlink/progress.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_error_internal.h>
+#include <stlink/stm32.h>
 
 
 #define FLASH_REGS_BANK2_OFS      0x40

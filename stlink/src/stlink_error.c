@@ -17,9 +17,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <stlink.h>
-#include "stlink_error.h"
-#include "stlink_error_internal.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_error.h>
+#include <stlink/stlink_error_internal.h>
 
 
 /* === Private Defines === */

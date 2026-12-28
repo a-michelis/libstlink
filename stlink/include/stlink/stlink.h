@@ -20,11 +20,11 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-#include "stlink_api.h"
-#include "stm32.h"
-#include "stm32_flash.h"
+#include <stlink/stlink_api.h>
+#include <stlink/stm32.h>
+#include <stlink/stm32_flash.h>
 
-#include "version.h"
+#include <stlink/version.h>   // generated, in the build tree beside the other headers once installed
 
 
 #ifdef __cplusplus
@@ -322,7 +322,7 @@ struct stlink_progress {
  */
 typedef void (*stlink_progress_handler_t)(stlink_t *sl, void *user, const struct stlink_progress *progress);
 
-#include "stlink_backend.h"
+#include <stlink/stlink_backend.h>
 
 /**
  * Handle of an open ST-LINK device and its target (see stlink_t).

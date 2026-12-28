@@ -21,10 +21,10 @@
 #include <mach-o/dyld.h>
 #endif
 
-#include <stlink_fs.h>
+#include <stlink/stlink_fs.h>
 
-#include "chipid.h"
-#include "logging.h"
+#include <stlink/chipid.h>
+#include <stlink/logging.h>
 
 
 bool stlink_exe_dir(char *buf, size_t len) {

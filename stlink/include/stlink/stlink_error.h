@@ -17,8 +17,8 @@
 
 /* === Public Includes === */
 
-#include "stlink.h"
-#include "stlink_api.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_api.h>
 
 
 #ifdef __cplusplus

@@ -40,11 +40,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stlink_cmd.h>
-#include <stlink_error.h>
-#include <logging.h>
-#include <usb.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_cmd.h>
+#include <stlink/stlink_error.h>
+#include <stlink/logging.h>
+#include <stlink/usb.h>
 
 #include "mock_libusb.h"
 #include "test_util.h"

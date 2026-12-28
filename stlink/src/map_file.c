@@ -12,10 +12,10 @@
   */
 
 
-#include "map_file.h" // mmap(), O_BINARY
+#include <stlink/map_file.h> // mmap(), O_BINARY
 
-#include "logging.h"
-#include "read_write.h"
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 
 // 1 GB max file size

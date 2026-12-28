@@ -21,7 +21,7 @@
 
 #include <unistd.h>
 
-#include "stlink.h"
+#include <stlink/stlink.h>
 
 
 #ifdef __cplusplus

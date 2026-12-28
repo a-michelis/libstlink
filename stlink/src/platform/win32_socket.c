@@ -16,7 +16,7 @@
 
 #include <stdint.h>
 
-#include "win32_socket.h"
+#include <stlink/win32_socket.h>
 
 #undef socket
 #undef connect
@@ -27,7 +27,7 @@
 #include <errno.h>
 #include <assert.h>
 
-#include "logging.h"
+#include <stlink/logging.h>
 
 /**
   * @brief  poll() for sockets, implemented with select().

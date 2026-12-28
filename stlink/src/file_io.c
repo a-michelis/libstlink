@@ -21,14 +21,14 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include "common_flash.h"
-#include "logging.h"
-#include "map_file.h"
-#include "progress.h"
-#include "read_write.h"
-#include "stlink_error_internal.h"
+#include <stlink/common_flash.h>
+#include <stlink/logging.h>
+#include <stlink/map_file.h>
+#include <stlink/progress.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_error_internal.h>
 
 
 /* === Private Defines === */

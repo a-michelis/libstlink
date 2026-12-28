@@ -22,10 +22,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <map_file.h>
-#include <md5.h>
-#include <progress.h>
+#include <stlink/stlink.h>
+#include <stlink/map_file.h>
+#include <stlink/md5.h>
+#include <stlink/progress.h>
 
 #include "test_util.h"
 

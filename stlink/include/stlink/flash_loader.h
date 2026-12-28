@@ -20,9 +20,9 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "stm32.h"
-#include "stm32_register.h"
-#include "stlink.h"
+#include <stlink/stm32.h>
+#include <stlink/stm32_register.h>
+#include <stlink/stlink.h>
 
 
 #ifdef __cplusplus

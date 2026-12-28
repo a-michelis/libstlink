@@ -36,15 +36,15 @@
 #include <unistd.h>
 #endif // _WIN32
 
-#include <stlink.h>
-#include <stm32_register.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32_register.h>
 
-#include <chipid.h>
-#include <common_flash.h>
-#include <flash_loader.h>
+#include <stlink/chipid.h>
+#include <stlink/common_flash.h>
+#include <stlink/flash_loader.h>
 #include <cmdline.h>
-#include <logging.h>
-#include <read_write.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 
 #define STRINGIFY_inner(name) #name

@@ -37,11 +37,11 @@ STM32 targets through them.
 Program a binary file into the flash of the first ST-LINK found:
 
 ```c
-#include <stlink.h>
-#include <chipid.h>
-#include <common_flash.h>
-#include <logging.h>
-#include <usb.h>
+#include <stlink/stlink.h>
+#include <stlink/chipid.h>
+#include <stlink/common_flash.h>
+#include <stlink/logging.h>
+#include <stlink/usb.h>
 
 int main(void) {
     stlink_log_set_level(STLINK_LOG_WARN);  // log level of the application (default: debug)

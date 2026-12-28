@@ -90,12 +90,12 @@
 
 #define __USE_GNU
 
-#include "sg_legacy.h"
+#include <stlink/sg_legacy.h>
 
-#include "logging.h"
-#include "read_write.h"
-#include "stlink_error_internal.h"
-#include "usb.h"
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_error_internal.h>
+#include <stlink/usb.h>
 
 
 #define STLINK_OK    0x80

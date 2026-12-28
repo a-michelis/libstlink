@@ -34,12 +34,12 @@
 #include <unistd.h>
 #endif
 
-#include <stlink.h>
-#include <chipid.h>
-#include <logging.h>
-#include <stm32.h>
-#include <stm32_flash.h>
-#include <stm32_register.h>
+#include <stlink/stlink.h>
+#include <stlink/chipid.h>
+#include <stlink/logging.h>
+#include <stlink/stm32.h>
+#include <stlink/stm32_flash.h>
+#include <stlink/stm32_register.h>
 
 #include "test_util.h"
 

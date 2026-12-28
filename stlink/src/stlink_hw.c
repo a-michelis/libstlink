@@ -15,11 +15,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include "stlink_hw.h"
-#include "logging.h"
-#include "read_write.h"
+#include <stlink/stlink_hw.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 
 /*

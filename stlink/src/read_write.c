@@ -12,10 +12,10 @@
   */
 
 
-#include "read_write.h"
+#include <stlink/read_write.h>
 
-#include "logging.h"
-#include "stlink_error_internal.h"
+#include <stlink/logging.h>
+#include <stlink/stlink_error_internal.h>
 
 
 /* The transfers of stlink_read_mem() and stlink_write_mem() never cross a multiple of

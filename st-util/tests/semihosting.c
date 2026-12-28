@@ -32,10 +32,10 @@
 #include <string.h>
 #include <sys/stat.h>
 
-#include <stlink.h>
-#include <stlink_backend.h>
-#include <logging.h>
-#include <read_write.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 #if !defined(_WIN32)
 #include "gdb-remote.h"

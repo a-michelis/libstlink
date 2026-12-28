@@ -19,10 +19,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include <chipid.h>
+#include <stlink/chipid.h>
 #include <cmdline.h>
-#include <usb.h>
+#include <stlink/usb.h>
 
 #endif // INFO_H

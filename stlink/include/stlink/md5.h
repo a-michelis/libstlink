@@ -18,9 +18,9 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include "stlink.h"
+#include <stlink/stlink.h>
 
-#include "map_file.h"
+#include <stlink/map_file.h>
 
 
 #ifdef __cplusplus

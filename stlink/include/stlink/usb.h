@@ -33,13 +33,13 @@
 #include <stdbool.h>
 #include <unistd.h>
 
-#include "stlink.h"
-#include "stlink_backend.h"
-#include "stlink_cmd.h"
-#include "stm32_register.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
+#include <stlink/stlink_cmd.h>
+#include <stlink/stm32_register.h>
 
-#include "libusb_settings.h"
-#include "logging.h"
+#include <stlink/libusb_settings.h>
+#include <stlink/logging.h>
 
 
 #ifdef __cplusplus

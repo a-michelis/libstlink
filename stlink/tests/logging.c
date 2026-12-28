@@ -18,10 +18,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <logging.h>
+#include <stlink/stlink.h>
+#include <stlink/logging.h>
 
-#include "libusb_settings.h"
+#include <stlink/libusb_settings.h>
 #include "test_util.h"
 
 

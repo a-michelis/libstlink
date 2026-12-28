@@ -21,7 +21,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#include <usb.h>
+#include <stlink/usb.h>
 
 
 /* === Public Defines === */

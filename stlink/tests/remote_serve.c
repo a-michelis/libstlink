@@ -47,12 +47,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include <stlink.h>
-#include <stlink_backend.h>
-#include <stlink_error.h>
-#include <logging.h>
-#include <read_write.h>
-#include <remote.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
+#include <stlink/stlink_error.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/remote.h>
 
 #include "test_util.h"
 

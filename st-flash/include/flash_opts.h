@@ -20,8 +20,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stm32.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32.h>
 
 #include <cmdline.h>
 

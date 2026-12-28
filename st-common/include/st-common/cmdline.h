@@ -19,7 +19,7 @@
 
 #include <stdint.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
 
 /* === Public Defines === */

@@ -22,7 +22,7 @@
 #include <string.h>
 
 #if defined(_WIN32)
-#include <win32_socket.h>
+#include <stlink/win32_socket.h>
 #include <windows.h>
 #else
 #include <poll.h>

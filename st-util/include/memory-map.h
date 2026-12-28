@@ -17,7 +17,7 @@
 
 #include <stdint.h>
 
-#include <stm32.h>
+#include <stlink/stm32.h>
 
 /* Start of the address range with the system memory, the OTP area and the option bytes;
  * the regions of memory_map_regions[] below it are boot memory, flash aliases and RAM. */

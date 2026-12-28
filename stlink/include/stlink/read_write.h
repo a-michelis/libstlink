@@ -19,8 +19,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "stlink.h"
-#include "stlink_backend.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
 
 
 #ifdef __cplusplus

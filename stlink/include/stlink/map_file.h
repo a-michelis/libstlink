@@ -35,7 +35,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
-#include "stlink.h"
+#include <stlink/stlink.h>
 
 
 #ifdef __cplusplus

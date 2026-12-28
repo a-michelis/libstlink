@@ -53,12 +53,12 @@
 #include <time.h>
 #include <unistd.h>
 
-#include <stlink.h>
-#include <stm32_register.h>
-#include <common_flash.h>
-#include <flash_loader.h>
-#include <logging.h>
-#include <read_write.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32_register.h>
+#include <stlink/common_flash.h>
+#include <stlink/flash_loader.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 #include "semihosting.h"
 #include "test_util.h"

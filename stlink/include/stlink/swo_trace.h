@@ -20,8 +20,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "stlink.h"
-#include "stlink_api.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_api.h>
 
 
 #ifdef __cplusplus

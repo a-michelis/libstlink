@@ -12,14 +12,14 @@
   */
 
 
-#include "usb.h"
+#include <stlink/usb.h>
 
-#include <stlink_threads.h>
+#include <stlink/stlink_threads.h>
 
-#include "logging.h"
-#include "read_write.h"
-#include "stlink_error_internal.h"
-#include "stlink_hw.h"
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_error_internal.h>
+#include <stlink/stlink_hw.h>
 
 
 /* SWD clock frequency and, on the ST-LINK/V2, the divider that selects it */

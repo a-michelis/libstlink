@@ -38,12 +38,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stlink_cmd.h>
-#include <stlink_error.h>
-#include <logging.h>
-#include <read_write.h>
-#include <usb.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_cmd.h>
+#include <stlink/stlink_error.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/usb.h>
 
 #include "test_util.h"
 

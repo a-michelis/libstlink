@@ -17,7 +17,7 @@
 
 #include <stdint.h>
 
-#include "stlink.h"
+#include <stlink/stlink.h>
 
 
 #ifdef __cplusplus

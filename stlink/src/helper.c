@@ -12,9 +12,9 @@
   */
 
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include "helper.h"
+#include <stlink/helper.h>
 
 #if defined(_WIN32)
 #include <windows.h> // GetTickCount64()

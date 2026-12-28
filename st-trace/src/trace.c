@@ -14,7 +14,7 @@
 
 
 #include "trace.h"
-#include "stm32.h"
+#include <stlink/stm32.h>
 
 
 /**

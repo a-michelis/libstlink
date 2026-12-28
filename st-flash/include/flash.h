@@ -27,15 +27,15 @@
 #include <unistd.h>
 #endif // _WIN32
 
-#include <stlink.h>
-#include <stm32.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32.h>
 
-#include <chipid.h>
-#include <common_flash.h>
-#include <logging.h>
-#include <map_file.h>
-#include <option_bytes.h>
-#include <read_write.h>
+#include <stlink/chipid.h>
+#include <stlink/common_flash.h>
+#include <stlink/logging.h>
+#include <stlink/map_file.h>
+#include <stlink/option_bytes.h>
+#include <stlink/read_write.h>
 
 
 #define STND_LOG_LEVEL  UINFO

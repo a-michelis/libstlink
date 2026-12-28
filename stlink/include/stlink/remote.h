@@ -44,11 +44,11 @@
 #include <netdb.h>
 #endif // _WIN32
 
-#include "stlink.h"
-#include "stlink_backend.h"
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
 
-#include "read_write.h"
-#include "logging.h"
+#include <stlink/read_write.h>
+#include <stlink/logging.h>
 
 
 #ifdef __cplusplus

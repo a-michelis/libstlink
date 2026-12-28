@@ -12,14 +12,14 @@
   */
 
 
-#include "chipid.h"
+#include <stlink/chipid.h>
 
 #include <errno.h>
 #include <stddef.h>
 
-#include <stlink_fs.h>
+#include <stlink/stlink_fs.h>
 
-#include "logging.h"
+#include <stlink/logging.h>
 
 
 /* A keyword of a chip description file with a numeric value: the name of the keyword is the name of the field */

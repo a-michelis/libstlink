@@ -26,7 +26,7 @@
 #include <string.h>
 
 #if defined(_WIN32)
-#include <win32_socket.h>
+#include <stlink/win32_socket.h>
 #include <windows.h>
 #else
 #include <arpa/inet.h>
@@ -35,11 +35,11 @@
 #include <unistd.h>
 #endif // _WIN32
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
 #include <cmdline.h>
-#include <logging.h>
-#include <remote.h>
+#include <stlink/logging.h>
+#include <stlink/remote.h>
 
 
 static volatile sig_atomic_t stop_requested = 0;

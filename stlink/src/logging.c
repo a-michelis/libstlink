@@ -16,8 +16,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "logging.h"
-#include "libusb_settings.h"
+#include <stlink/logging.h>
+#include <stlink/libusb_settings.h>
 
 
 static int32_t max_level = UDEBUG;

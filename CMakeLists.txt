@@ -67,14 +67,6 @@ endif()
 ###
 
 # The POSIX drop-ins (targets stlink-env-*), system-specific definitions and libraries
-# Set system-specific installation directory for header files
-# (type STRING: a relative path given with -D would be made absolute for the type PATH)
-if (WIN32)
-    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR} CACHE STRING "Main include install directory")
-else ()
-    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME} CACHE STRING "Main include install directory")
-endif()
-
 add_subdirectory(stlink-env)
 add_definitions(${STLINK_DEFINITIONS})
 add_compile_options(${STLINK_COMPILE_OPTIONS})

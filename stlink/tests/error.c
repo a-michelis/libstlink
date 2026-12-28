@@ -34,16 +34,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stlink_backend.h>
-#include <stlink_cmd.h>
-#include <stlink_error.h>
-#include <stm32_register.h>
-#include <common_flash.h>
-#include <flash_loader.h>
-#include <logging.h>
-#include <read_write.h>
-#include <swo_trace.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
+#include <stlink/stlink_cmd.h>
+#include <stlink/stlink_error.h>
+#include <stlink/stm32_register.h>
+#include <stlink/common_flash.h>
+#include <stlink/flash_loader.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/swo_trace.h>
 
 #include "test_util.h"
 

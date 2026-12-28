@@ -16,7 +16,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "stlink_threads.h"
+#include <stlink/stlink_threads.h>
 
 
 /*

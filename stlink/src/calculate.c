@@ -12,12 +12,12 @@
   */
 
 
-#include "calculate.h"
+#include <stlink/calculate.h>
 
-#include "common_flash.h"
-#include "common_flash_internal.h"
-#include "logging.h"
-#include "read_write.h"
+#include <stlink/common_flash.h>
+#include <stlink/common_flash_internal.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
 
 
 /**

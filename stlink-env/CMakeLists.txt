@@ -136,7 +136,7 @@ if (WIN32)
             FILES
                 ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include/getopt.h
             DESTINATION
-                ${STLINK_INCLUDE_PATH}
+                ${CMAKE_INSTALL_INCLUDEDIR}
         )
     endif()
 else ()
@@ -159,7 +159,7 @@ if (WIN32)
             FILES
                 ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include/unistd.h
             DESTINATION
-                ${STLINK_INCLUDE_PATH}
+                ${CMAKE_INSTALL_INCLUDEDIR}
         )
     endif()
 endif()
@@ -188,7 +188,7 @@ if (NOT STLINK_HAVE_SYS_MMAN_H AND WIN32)
         FILES
             ${CMAKE_CURRENT_SOURCE_DIR}/mman/include/sys/mman.h
         DESTINATION
-            ${STLINK_INCLUDE_PATH}/sys
+            ${CMAKE_INSTALL_INCLUDEDIR}/sys
     )
 else ()
     add_library(stlink-env-mman INTERFACE)
@@ -212,7 +212,7 @@ if (NOT STLINK_HAVE_SYS_TIME_H AND WIN32)
         FILES
             ${CMAKE_CURRENT_SOURCE_DIR}/time/include/sys/time.h
         DESTINATION
-            ${STLINK_INCLUDE_PATH}/sys
+            ${CMAKE_INSTALL_INCLUDEDIR}/sys
     )
 else ()
     add_library(stlink-env-time INTERFACE)

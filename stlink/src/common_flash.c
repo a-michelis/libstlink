@@ -12,18 +12,18 @@
   */
 
 
-#include "common_flash.h"
+#include <stlink/common_flash.h>
 
-#include "calculate.h"
-#include "common_flash_internal.h"
-#include "flash_loader.h"
-#include "helper.h"
-#include "logging.h"
-#include "map_file.h"
-#include "progress.h"
-#include "read_write.h"
-#include "stlink_error_internal.h"
-#include "stm32.h"
+#include <stlink/calculate.h>
+#include <stlink/common_flash_internal.h>
+#include <stlink/flash_loader.h>
+#include <stlink/helper.h>
+#include <stlink/logging.h>
+#include <stlink/map_file.h>
+#include <stlink/progress.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_error_internal.h>
+#include <stlink/stm32.h>
 
 
 // Upper bound for a single program/erase operation to finish. Mass erases are

@@ -1,5 +1,11 @@
 # stlink Changelog
 
+# Unreleased
+
+Please note before updating:
+- Applications include the library's headers with their directory: `#include <stlink/stlink.h>`, `#include <stlink/usb.h>`. The headers are installed into `include/stlink/` on every platform (Windows: before, directly into `include/`), and pkg-config and the CMake package give `include/` only, no longer `include/stlink/`. Reason: flat names like `usb.h` on the include path shadowed system headers of the same name (Windows SDK, libusb). The POSIX replacement headers for MSVC (`unistd.h`, `getopt.h`, `sys/mman.h`, `sys/time.h`) stay directly in `include/`.
+- The CMake option `STLINK_INCLUDE_PATH` is removed: the headers' directory must match the `stlink/` of the includes. The installation directory of the headers follows the standard `CMAKE_INSTALL_INCLUDEDIR`.
+
 # v1.9.1-rc1
 
 Release date: 2026-12-27

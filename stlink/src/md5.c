@@ -14,10 +14,10 @@
 
 #include <string.h>
 
-#include "md5.h"
+#include <stlink/md5.h>
 
-#include "map_file.h"
-#include "lib_md5.h"
+#include <stlink/map_file.h>
+#include <stlink/lib_md5.h>
 
 
 /**

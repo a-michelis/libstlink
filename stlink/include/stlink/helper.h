@@ -24,7 +24,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-#include "stlink_api.h"
+#include <stlink/stlink_api.h>
 
 #ifdef __cplusplus
 extern "C" {

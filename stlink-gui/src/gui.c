@@ -19,14 +19,14 @@
 
 #include <gtk/gtk.h>
 
-#include <stlink.h>
+#include <stlink/stlink.h>
 
-#include <chipid.h>
-#include <common_flash.h>
-#include <logging.h>
-#include <read_write.h>
-#include <stlink_fs.h>
-#include <usb.h>
+#include <stlink/chipid.h>
+#include <stlink/common_flash.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_fs.h>
+#include <stlink/usb.h>
 
 #include "gui.h"
 

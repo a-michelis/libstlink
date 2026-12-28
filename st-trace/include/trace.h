@@ -33,14 +33,14 @@
 #include <getopt.h>
 #include <unistd.h>
 
-#include <stlink.h>
-#include <stm32_register.h>
+#include <stlink/stlink.h>
+#include <stlink/stm32_register.h>
 
-#include <chipid.h>
+#include <stlink/chipid.h>
 #include <cmdline.h>
-#include <logging.h>
-#include <read_write.h>
-#include <swo_trace.h>
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/swo_trace.h>
 
 
 #define REMOTE_OPTION 0x100 /* long-only option id for --remote */

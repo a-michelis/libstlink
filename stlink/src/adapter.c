@@ -19,15 +19,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <stlink_backend.h>
-#include <stm32_register.h>
+#include <stlink/stlink.h>
+#include <stlink/stlink_backend.h>
+#include <stlink/stm32_register.h>
 
-#include "logging.h"
-#include "read_write.h"
-#include "stlink_error_internal.h"
-#include "stlink_hw.h"
-#include "usb.h"
+#include <stlink/logging.h>
+#include <stlink/read_write.h>
+#include <stlink/stlink_error_internal.h>
+#include <stlink/stlink_hw.h>
+#include <stlink/usb.h>
 
 
 /* === Private Defines === */

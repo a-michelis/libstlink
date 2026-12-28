@@ -30,10 +30,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include <stlink.h>
-#include <helper.h>
-#include <map_file.h>
-#include <read_write.h>
+#include <stlink/stlink.h>
+#include <stlink/helper.h>
+#include <stlink/map_file.h>
+#include <stlink/read_write.h>
 
 #include <cmdline.h>
 

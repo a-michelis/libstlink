@@ -5,55 +5,10 @@
 
 # Project version file
 configure_file("${PROJECT_SOURCE_DIR}/stlink/res/version.h.in"
-               "${CMAKE_BINARY_DIR}/inc/version.h")
+               "${CMAKE_BINARY_DIR}/inc/stlink/version.h")
 
-# Define source- and headerfiles for stlink library
-# Header files, each listed once in the group that says whether it is installed for applications
-# and where it is documented (doc/api), so that a new header is only installed when added here.
-# The Windows-specific ones are added by stlink-env/CMakeLists.txt.
-# Public API: installed and documented
-set(STLINK_API_HEADERS
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_api.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_backend.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_error.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/chipid.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/common_flash.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/flash_loader.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/helper.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/logging.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/map_file.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/md5.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/option_bytes.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/read_write.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/remote.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/sg_legacy.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/swo_trace.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/usb.h")
-# Included by the public headers: installed, not documented
-set(STLINK_INCLUDED_HEADERS
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_cmd.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32_flash.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32_register.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/libusb_settings.h"
-    "${CMAKE_BINARY_DIR}/inc/version.h")
-# Internal, but installed as by v1.9.0: documented with the internal functions
-set(STLINK_INTERNAL_HEADERS
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/calculate.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/lib_md5.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_fs.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_threads.h")
-# Internal, not installed: documented with the internal functions
-set(STLINK_LIB_PRIVATE_HEADERS
-    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/common_flash_internal.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/progress.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/stlink_error_internal.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/stlink_hw.h"
-    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/target_internal.h")
-list(APPEND STLINK_HEADERS ${STLINK_API_HEADERS} ${STLINK_INCLUDED_HEADERS} ${STLINK_INTERNAL_HEADERS}
-                           ${STLINK_LIB_PRIVATE_HEADERS})
-
+# The sources of the library; its headers need no list: include/stlink/ is the public API (installed
+# and documented), include_pv/stlink/ the private headers
 file(GLOB STLINK_LIB_SOURCES
     "${CMAKE_SOURCE_DIR}/stlink/src/*.c")
 list(APPEND STLINK_SOURCES ${STLINK_LIB_SOURCES})
@@ -66,22 +21,33 @@ if (WIN32)
     list(APPEND STLINK_SOURCES "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_threads_win32.c"
                                "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_fs_win32.c"
                                "${CMAKE_SOURCE_DIR}/stlink/src/platform/win32_socket.c")
-    list(APPEND STLINK_HEADERS "${CMAKE_SOURCE_DIR}/stlink/include/stlink/win32_socket.h")
 else ()
     list(APPEND STLINK_SOURCES "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_threads_posix.c"
                                "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_fs_posix.c")
 endif()
 
-# Install library header files, except the internal ones
-set(STLINK_INSTALL_HEADERS ${STLINK_HEADERS})
-list(REMOVE_ITEM STLINK_INSTALL_HEADERS ${STLINK_LIB_PRIVATE_HEADERS})
-install(FILES ${STLINK_INSTALL_HEADERS} DESTINATION ${STLINK_INCLUDE_PATH})
+# The public headers as they are: include/stlink/ on every platform, included as <stlink/...>; the
+# private ones (include_pv) are never installed. The generated version.h joins them as a file: a
+# build directory may hold stale files.
+install(
+    DIRECTORY
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/
+    DESTINATION
+        ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+install(
+    FILES
+        ${PROJECT_BINARY_DIR}/inc/stlink/version.h
+    DESTINATION
+        ${CMAKE_INSTALL_INCLUDEDIR}/stlink
+)
 
 if (MSVC)
     # libusb_settings.h (installed above) includes libusb.h, so downstream consumers of
     # stlink-static.lib need it too - v1.8.0 shipped it, the vcpkg switch stopped bundling it
     # (issue #2). getopt.h: installed by stlink-env/CMakeLists.txt.
-    install(FILES "${LIBUSB_INCLUDE_DIR}/libusb.h" DESTINATION "${STLINK_INCLUDE_PATH}/libusb-1.0")
+    install(FILES "${LIBUSB_INCLUDE_DIR}/libusb.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/libusb-1.0")
 endif()
 
 
@@ -92,7 +58,7 @@ endif()
 # Set library name
 set(STLINK_LIB_SHARED ${PROJECT_NAME}-shared)
 
-add_library(${STLINK_LIB_SHARED} SHARED ${STLINK_HEADERS} ${STLINK_SOURCES})
+add_library(${STLINK_LIB_SHARED} SHARED ${STLINK_SOURCES})
 
 set(STLINK_SHARED_VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH})
 message(STATUS "STLINK_LIB_SHARED: ${STLINK_LIB_SHARED}")
@@ -106,25 +72,26 @@ set_target_properties(${STLINK_LIB_SHARED} PROPERTIES
                         )
 
 # Header files of the installed library, for the exported target (see stlinkTargets.cmake)
-target_include_directories(${STLINK_LIB_SHARED} INTERFACE $<INSTALL_INTERFACE:${STLINK_INCLUDE_PATH}>)
+target_include_directories(${STLINK_LIB_SHARED} INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 # Include directories: the public headers (and the generated version.h) for the library and, as
-# system headers, for its users; the private headers for the library only. Two calls for the public
-# ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
+# system headers included as <stlink/...>, for its users; the private headers for the library only.
+# Every header of the library, public or private, is included as <stlink/...>, also by the library
+# itself, which compiles with include/ and include_pv/. Two calls for the public ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
 # warnings of its own headers.
 target_include_directories(
     ${STLINK_LIB_SHARED}
     SYSTEM INTERFACE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/stlink>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/inc>
 )
 
 target_include_directories(
     ${STLINK_LIB_SHARED}
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/stlink
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${PROJECT_BINARY_DIR}/inc
-        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv/stlink
+        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv
 )
 
 # Windows: STLINK_API marks only the public API with __declspec(dllexport), but the
@@ -177,30 +144,31 @@ if (MSVC)
     set(STLINK_LIB_STATIC_OUTPUT_NAME ${PROJECT_NAME}-static)
 endif()
 
-add_library(${STLINK_LIB_STATIC} STATIC ${STLINK_HEADERS} ${STLINK_SOURCES})
+add_library(${STLINK_LIB_STATIC} STATIC ${STLINK_SOURCES})
 message(STATUS "STLINK_LIB_STATIC: ${STLINK_LIB_STATIC}")
 set_target_properties(${STLINK_LIB_STATIC} PROPERTIES OUTPUT_NAME ${STLINK_LIB_STATIC_OUTPUT_NAME})
 
 # Header files of the installed library, for the exported target (see stlinkTargets.cmake)
-target_include_directories(${STLINK_LIB_STATIC} INTERFACE $<INSTALL_INTERFACE:${STLINK_INCLUDE_PATH}>)
+target_include_directories(${STLINK_LIB_STATIC} INTERFACE $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
 # Include directories: the public headers (and the generated version.h) for the library and, as
-# system headers, for its users; the private headers for the library only. Two calls for the public
-# ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
+# system headers included as <stlink/...>, for its users; the private headers for the library only.
+# Every header of the library, public or private, is included as <stlink/...>, also by the library
+# itself, which compiles with include/ and include_pv/. Two calls for the public ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
 # warnings of its own headers.
 target_include_directories(
     ${STLINK_LIB_STATIC}
     SYSTEM INTERFACE
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/stlink>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/inc>
 )
 
 target_include_directories(
     ${STLINK_LIB_STATIC}
     PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include/stlink
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${PROJECT_BINARY_DIR}/inc
-        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv/stlink
+        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv
 )
 
 target_link_libraries(${STLINK_LIB_STATIC} ${STLINK_LIB_DEPENDENCIES})
@@ -230,7 +198,7 @@ install(TARGETS ${STLINK_LIB_STATIC} EXPORT stlinkTargets ARCHIVE DESTINATION ${
 #   whole needs `pkg-config --define-prefix`.
 # Install directories given as relative paths are below ${prefix}, absolute ones are used verbatim.
 set(STLINK_PC_LIBDIR ${CMAKE_INSTALL_LIBDIR})
-set(STLINK_PC_INCLUDEDIR ${STLINK_INCLUDE_PATH})
+set(STLINK_PC_INCLUDEDIR ${CMAKE_INSTALL_INCLUDEDIR})
 foreach(STLINK_PC_VAR STLINK_PC_LIBDIR STLINK_PC_INCLUDEDIR)
     if (NOT IS_ABSOLUTE "${${STLINK_PC_VAR}}")
         set(${STLINK_PC_VAR} "\${prefix}/${${STLINK_PC_VAR}}") # relative to the installation prefix
@@ -324,9 +292,6 @@ add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CHIPS_SRC_DIR="${CMAKE_SOURCE_
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/stlink/res/config DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME})
 
 
-# For the rest of the project: the target names (tools, GUI, tests) and the header lists (doc/api)
+# For the rest of the project: the target names (tools, GUI, tests)
 set(STLINK_LIB_SHARED ${STLINK_LIB_SHARED} PARENT_SCOPE)
 set(STLINK_LIB_STATIC ${STLINK_LIB_STATIC} PARENT_SCOPE)
-set(STLINK_API_HEADERS ${STLINK_API_HEADERS} PARENT_SCOPE)
-set(STLINK_INTERNAL_HEADERS ${STLINK_INTERNAL_HEADERS} PARENT_SCOPE)
-set(STLINK_LIB_PRIVATE_HEADERS ${STLINK_LIB_PRIVATE_HEADERS} PARENT_SCOPE)
