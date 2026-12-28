@@ -1,6 +1,6 @@
 # stlink-lib backend notes
 
-`src/stlink-lib` contains the transport backends used by the common stlink code.
+`stlink/src` contains the transport backends used by the common stlink code.
 The common code drives targets through `stlink_backend_t` function pointers;
 backend implementations translate those operations into the actual transport.
 

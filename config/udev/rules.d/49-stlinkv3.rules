@@ -1,6 +1,6 @@
 # STLINK-V3 probes (STLINK-V3SET, -V3MODS, -V3MINI, -V3MINIE, -V3E, -V3EC, -V3PWR)
 # The product id depends on the bridge functions and on the USB configuration
-# of the firmware (ST TN1235), see the table in src/stlink-lib/stlink_hw.c.
+# of the firmware (ST TN1235), see the table in stlink/src/stlink_hw.c.
 
 # STLINK-V3 USB loader (firmware update mode)
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="374d", \

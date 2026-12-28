@@ -72,7 +72,7 @@ Comment: Based on the answer of AShelly to the Stack Overflow question "Is there
  modified version is licensed under CC BY-SA 3.0 as well.
 License: CC-BY-SA-3.0
 
-Files: src/stlink-lib/lib_md5.*
+Files: stlink/src/lib_md5.c stlink/include/stlink/lib_md5.h
 Copyright: none, public domain (see License); written by Alexander Peslyak
  (Solar Designer) in 2001, modified by WaterJuice (WjCryptLib_Md5, 2013-2018)
 License: public-domain

@@ -1,6 +1,6 @@
 # MCUs supported by the STlink toolset
 
-A list of devices supported by the stlink toolset can be found in */inc/stm32.h*.
+A list of devices supported by the stlink toolset can be found in */stlink/include/stlink/stm32.h*.
 More commonly these are:
 
 | Product-Family | ARM Cortex Core | Product Line                                               |

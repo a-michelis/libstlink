@@ -73,7 +73,6 @@ set(STLINK_SOURCES)
 # Subordinate CMakeLists
 # for system-specific definitions, external libraries, source and header files
 add_subdirectory(stlink-env)
-include_directories(src/stlink-env)        # libusb_settings.h
 include_directories(${STLINK_INCLUDE_DIRS})
 add_definitions(${STLINK_DEFINITIONS})
 add_compile_options(${STLINK_COMPILE_OPTIONS})
@@ -95,12 +94,12 @@ endif()
 include_directories(${LIBUSB_INCLUDE_DIR})
 
 # Include directories containing header files
-include_directories(src/stlink-lib)
-include_directories(inc)                        # contains top-level header files
+include_directories(stlink/include/stlink)
+include_directories(stlink/include_pv/stlink)
 
 # Project version file
 include_directories(${PROJECT_BINARY_DIR}/inc)  # contains version.h
-configure_file("${PROJECT_SOURCE_DIR}/inc/version.h.in"
+configure_file("${PROJECT_SOURCE_DIR}/stlink/res/version.h.in"
                "${CMAKE_BINARY_DIR}/inc/version.h")
 
 # Define source- and headerfiles for stlink library
@@ -109,49 +108,49 @@ configure_file("${PROJECT_SOURCE_DIR}/inc/version.h.in"
 # The Windows-specific ones are added by stlink-env/CMakeLists.txt.
 # Public API: installed and documented
 set(STLINK_API_HEADERS
-    "${CMAKE_SOURCE_DIR}/inc/stlink.h"
-    "${CMAKE_SOURCE_DIR}/inc/stlink_api.h"
-    "${CMAKE_SOURCE_DIR}/inc/stlink_backend.h"
-    "${CMAKE_SOURCE_DIR}/inc/stlink_error.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/chipid.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/common_flash.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/flash_loader.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/helper.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/logging.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/map_file.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/md5.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/option_bytes.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/read_write.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/remote.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/sg_legacy.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/swo_trace.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/usb.h")
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_api.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_backend.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_error.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/chipid.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/common_flash.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/flash_loader.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/helper.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/logging.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/map_file.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/md5.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/option_bytes.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/read_write.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/remote.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/sg_legacy.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/swo_trace.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/usb.h")
 # Included by the public headers: installed, not documented
 set(STLINK_INCLUDED_HEADERS
-    "${CMAKE_SOURCE_DIR}/inc/stlink_cmd.h"
-    "${CMAKE_SOURCE_DIR}/inc/stm32.h"
-    "${CMAKE_SOURCE_DIR}/inc/stm32_flash.h"
-    "${CMAKE_SOURCE_DIR}/inc/stm32_register.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-env/libusb_settings.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_cmd.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32_flash.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stm32_register.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/libusb_settings.h"
     "${CMAKE_BINARY_DIR}/inc/version.h")
 # Internal, but installed as by v1.9.0: documented with the internal functions
 set(STLINK_INTERNAL_HEADERS
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/calculate.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/lib_md5.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/calculate.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/lib_md5.h"
     "${CMAKE_SOURCE_DIR}/stlink-env/fs/include/stlink-env/stlink_fs.h"
     "${CMAKE_SOURCE_DIR}/stlink-env/threads/include/stlink-env/stlink_threads.h")
 # Internal, not installed: documented with the internal functions
 set(STLINK_LIB_PRIVATE_HEADERS
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/common_flash_internal.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/progress.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/stlink_error_internal.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/stlink_hw.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/target_internal.h")
+    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/common_flash_internal.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/progress.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/stlink_error_internal.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/stlink_hw.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/target_internal.h")
 list(APPEND STLINK_HEADERS ${STLINK_API_HEADERS} ${STLINK_INCLUDED_HEADERS} ${STLINK_INTERNAL_HEADERS}
                            ${STLINK_LIB_PRIVATE_HEADERS})
 
 file(GLOB STLINK_LIB_SOURCES
-    "${CMAKE_SOURCE_DIR}/src/stlink-lib/*.c")
+    "${CMAKE_SOURCE_DIR}/stlink/src/*.c")
 list(APPEND STLINK_SOURCES ${STLINK_LIB_SOURCES})
 
 # Install library header files, except the internal ones
