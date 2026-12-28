@@ -42,6 +42,7 @@
 #include <unistd.h>
 
 #include <stlink/stlink.h>
+#include <stlink/usb_internal.h>
 #include <stlink/stlink_cmd.h>
 #include <stlink/stlink_error.h>
 #include <stlink/logging.h>

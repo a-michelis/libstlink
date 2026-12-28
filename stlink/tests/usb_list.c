@@ -38,6 +38,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <libusb.h>
+
 #include <stlink/stlink.h>
 #include <stlink/logging.h>
 #include <stlink/stlink_error.h>

@@ -13,6 +13,8 @@
 
 
 #include <stlink/usb.h>
+#include <stlink/sg_legacy_internal.h>
+#include <stlink/usb_internal.h>
 
 #include <stlink/stlink_threads.h>
 

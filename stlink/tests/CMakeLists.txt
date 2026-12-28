@@ -47,8 +47,9 @@ if (NOT WIN32)
     stlink_add_test(remote-serve LIB ${TEST_LIB})
 endif ()
 
-# The tests that use private headers of the library (stlink_hw.h, progress.h, stlink_error_internal.h)
-foreach (test progress hw read_mem write_mem usb-list)
+# The tests that use private headers of the library (the internals of the USB backends, stlink_hw.h,
+# stlink_cmd.h, progress.h, stlink_error_internal.h, libusb_settings.h)
+foreach (test progress hw logging error read_mem write_mem usb-list dap-reg usb-mem usb-transport)
     if (TARGET test-${test})
         target_include_directories(
             test-${test}

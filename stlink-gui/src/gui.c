@@ -16,6 +16,11 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif // __APPLE__
 
 #include <gtk/gtk.h>
 
@@ -25,7 +30,6 @@
 #include <stlink/common_flash.h>
 #include <stlink/logging.h>
 #include <stlink/read_write.h>
-#include <stlink/stlink_fs.h>
 #include <stlink/usb.h>
 
 #include "gui.h"
@@ -1049,6 +1053,37 @@ static void infobar_response_cb(GtkInfoBar *infobar, gint response, gpointer dat
 }
 
 /**
+  * @brief  Directory of the running executable, to find the installed UI file relative to it.
+  *         Private Helper Function
+  * @param  buf receives the directory
+  * @param  len size of @p buf
+  * @retval true on success; false where the platform will not say or @p buf is too small
+  */
+static bool gui_exe_dir(char *buf, size_t len) {
+    char *cut;
+
+#if defined(__APPLE__)
+    uint32_t n = (uint32_t)len;
+
+    if(_NSGetExecutablePath(buf, &n) != 0) { return (false); }
+#else
+    ssize_t n = readlink("/proc/self/exe", buf, len - 1);
+
+    if((n <= 0) || ((size_t)n >= (len - 1))) { return (false); }
+
+    buf[n] = '\0';
+#endif // __APPLE__
+
+    cut = strrchr(buf, '/');
+
+    if(cut == NULL) { return (false); }
+
+    *cut = '\0';
+
+    return (true);
+}
+
+/**
   * @brief  Private Helper Function
   *         Find the UI file.
   * @retval Path of the file, freed by the caller with g_free()
@@ -1060,7 +1095,7 @@ static gchar *find_ui_file(void) {
     char exe_dir[1024];
     gchar *ui_file;
 
-    if(stlink_exe_dir(exe_dir, sizeof(exe_dir))) {
+    if(gui_exe_dir(exe_dir, sizeof(exe_dir))) {
         ui_file = g_build_filename(exe_dir, "../share/stlink/stlink-gui.ui", NULL);
         if(g_file_test(ui_file, G_FILE_TEST_EXISTS)) { return (ui_file); }
         g_free(ui_file);

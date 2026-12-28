@@ -91,6 +91,8 @@
 #define __USE_GNU
 
 #include <stlink/sg_legacy.h>
+#include <stlink/usb_internal.h>
+#include <stlink/sg_legacy_internal.h>
 
 #include <stlink/logging.h>
 #include <stlink/read_write.h>
