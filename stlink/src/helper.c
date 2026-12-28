@@ -79,7 +79,7 @@ uint32_t time_ms(void) {
  * @param  str decimal number in kHz, optionally followed by "k"/"K" (kHz) or "M" (MHz)
  * @retval the frequency in kHz, or -1 for NULL or an invalid suffix
  * @note   Kept for binary and source compatibility with v1.9.0; the copy of the
- *         tools is cmdline_parse_freq() in src/st-common/cmdline.c.
+ *         tools is cmdline_parse_freq() in st-common/src/cmdline.c.
  */
 int32_t arg_parse_freq(const char *str) {
     if(str == NULL) {

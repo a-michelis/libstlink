@@ -12,7 +12,7 @@
   */
 
 /*
- * st-flash (src/st-flash/flash.c, main() renamed to st_flash_main()) runs
+ * st-flash (st-flash/src/flash.c, main() renamed to st_flash_main()) runs
  * against a mock backend: stlink_open_usb() is replaced by the linker option
  * --wrap (see tests/CMakeLists.txt) and returns a handle of an emulated
  * STM32L45x with flash, SRAM and OTP area. The mock emulates the core state

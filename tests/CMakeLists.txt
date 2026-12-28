@@ -45,8 +45,8 @@ endforeach ()
 # test-aliases compares the deprecated arg_parse_freq() of the library with the
 # copy the tools use instead
 stlink_add_test(aliases LIB ${TEST_LIB}
-    SOURCES "${CMAKE_SOURCE_DIR}/src/st-common/cmdline.c"
-    INCLUDES "${CMAKE_SOURCE_DIR}/src/st-common")
+    SOURCES "${CMAKE_SOURCE_DIR}/st-common/src/cmdline.c"
+    INCLUDES "${CMAKE_SOURCE_DIR}/st-common/include/st-common")
 
 # Hardware-free tests of the libusb backend: the libusb functions called by the
 # library are replaced by the mock in mock_libusb.c, or by the one of the test,
@@ -81,12 +81,12 @@ endif ()
 
 # Hardware-free test of the semihosting of st-util with a mock backend
 stlink_add_test(semihosting LIB ${TEST_LIB}
-    SOURCES "${CMAKE_SOURCE_DIR}/src/st-util/semihosting.c"
-    INCLUDES "${CMAKE_SOURCE_DIR}/src/st-util")
+    SOURCES "${CMAKE_SOURCE_DIR}/st-util/src/semihosting.c"
+    INCLUDES "${CMAKE_SOURCE_DIR}/st-util/include")
 
 # st-flash's options and the functions of the tools they use
-set(ST_FLASH_OPTS "${CMAKE_SOURCE_DIR}/src/st-flash/flash_opts.c" "${CMAKE_SOURCE_DIR}/src/st-common/cmdline.c")
-set(ST_FLASH_INCLUDES "${CMAKE_SOURCE_DIR}/src/st-flash" "${CMAKE_SOURCE_DIR}/src/st-common")
+set(ST_FLASH_OPTS "${CMAKE_SOURCE_DIR}/st-flash/src/flash_opts.c" "${CMAKE_SOURCE_DIR}/st-common/src/cmdline.c")
+set(ST_FLASH_INCLUDES "${CMAKE_SOURCE_DIR}/st-flash/include" "${CMAKE_SOURCE_DIR}/st-common/include/st-common")
 
 # Hardware-free test of st-flash and the flash and file functions: st-flash's
 # main() is compiled as st_flash_main(), stlink_open_usb() is replaced by the
@@ -100,9 +100,9 @@ set(ST_FLASH_INCLUDES "${CMAKE_SOURCE_DIR}/src/st-flash" "${CMAKE_SOURCE_DIR}/sr
 # The test forks and uses /proc and /dev/full: Linux only.
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     stlink_add_test(st-flash LIB ${STLINK_LIB_SHARED} WRAP stlink_open_usb
-        SOURCES "${CMAKE_SOURCE_DIR}/src/st-flash/flash.c" ${ST_FLASH_OPTS}
+        SOURCES "${CMAKE_SOURCE_DIR}/st-flash/src/flash.c" ${ST_FLASH_OPTS}
         INCLUDES ${ST_FLASH_INCLUDES})
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/src/st-flash/flash.c" PROPERTIES
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/st-flash/src/flash.c" PROPERTIES
         COMPILE_DEFINITIONS main=st_flash_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
     # the chip descriptions of the source tree, for the checks that use them
@@ -118,10 +118,10 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     stlink_add_test(gdb-server LIB ${STLINK_LIB_SHARED}
         WRAP stlink_open_usb stlink_target_connect stlink_reset stlink_erase_flash_page
             stlink_flashloader_start stlink_flashloader_write stlink_flashloader_stop
-        SOURCES "${CMAKE_SOURCE_DIR}/src/st-util/gdb-server.c" "${CMAKE_SOURCE_DIR}/src/st-util/gdb-remote.c"
-            "${CMAKE_SOURCE_DIR}/src/st-util/semihosting.c" "${CMAKE_SOURCE_DIR}/src/st-common/cmdline.c"
-        INCLUDES "${CMAKE_SOURCE_DIR}/src/st-util" "${CMAKE_SOURCE_DIR}/src/st-common")
-    set_source_files_properties("${CMAKE_SOURCE_DIR}/src/st-util/gdb-server.c" PROPERTIES
+        SOURCES "${CMAKE_SOURCE_DIR}/st-util/src/gdb-server.c" "${CMAKE_SOURCE_DIR}/st-util/src/gdb-remote.c"
+            "${CMAKE_SOURCE_DIR}/st-util/src/semihosting.c" "${CMAKE_SOURCE_DIR}/st-common/src/cmdline.c"
+        INCLUDES "${CMAKE_SOURCE_DIR}/st-util/include" "${CMAKE_SOURCE_DIR}/st-common/include/st-common")
+    set_source_files_properties("${CMAKE_SOURCE_DIR}/st-util/src/gdb-server.c" PROPERTIES
         COMPILE_DEFINITIONS main=st_util_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
 endif ()

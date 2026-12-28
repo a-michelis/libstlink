@@ -12,7 +12,7 @@
   */
 
 /*
- * st-util (src/st-util/gdb-server.c, main() renamed to st_util_main()) runs in a
+ * st-util (st-util/src/gdb-server.c, main() renamed to st_util_main()) runs in a
  * child process against an emulated STM32F1 medium density device; the test is
  * the GDB client and talks to it over TCP. The emulated device is shared memory,
  * so the client sees every access that st-util has made before a reply. The

@@ -18,7 +18,7 @@
  * It is linked against the shared library (except on Windows), so it also
  * checks that both names are exported.
  * arg_parse_freq() has no successor in the library: it is compared with the
- * copy the tools use, cmdline_parse_freq() (src/st-common/cmdline.c, compiled
+ * copy the tools use, cmdline_parse_freq() (st-common/src/cmdline.c, compiled
  * into this test).
  */
 

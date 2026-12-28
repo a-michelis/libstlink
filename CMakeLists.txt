@@ -347,10 +347,10 @@ install(FILES "${CMAKE_BINARY_DIR}/cmake/stlinkConfig.cmake"
 # Build toolset executables
 ###
 
-# src/st-common: helpers shared by several tools, which are not part of the library, and on
+# st-common: helpers shared by several tools, which are not part of the library, and on
 # Windows getopt. A static library, so that each tool links only what it uses.
-add_library(st-common STATIC src/st-common/cmdline.c)
-target_include_directories(st-common PUBLIC src/st-common)
+add_library(st-common STATIC st-common/src/cmdline.c)
+target_include_directories(st-common PUBLIC st-common/include/st-common)
 target_link_libraries(st-common PUBLIC libusb::libusb) # libusb.h, which usb.h of the library includes
 if (WIN32)
     include_directories(stlink-env/getopt/include)
@@ -368,9 +368,9 @@ message(STATUS "STLINK_LIB_TO_LINK: ${STLINK_LIB_TO_LINK}")
 
 # Create, link and install the tool executables: each from the source files of its directory
 foreach (tool st-info st-trace st-server st-flash st-util)
-    file(GLOB TOOL_SOURCES src/${tool}/*.c)
+    file(GLOB TOOL_SOURCES ${tool}/src/*.c)
     add_executable(${tool} ${TOOL_SOURCES})
-    target_include_directories(${tool} PRIVATE src/${tool})
+    target_include_directories(${tool} PRIVATE ${tool}/include)
     target_link_libraries(${tool} PRIVATE st-common ${STLINK_LIB_TO_LINK})
     install(TARGETS ${tool} RUNTIME_DEPENDENCY_SET stlink_deps DESTINATION ${CMAKE_INSTALL_BINDIR})
 endforeach ()
@@ -442,7 +442,7 @@ option(STLINK_API_DOCS_INTERNAL "Include the internal functions in the API docum
 add_subdirectory(doc/api)         # contains subordinate CMakeLists to generate the API documentation
 
 # Optional build components
-add_subdirectory(src/stlink-gui)  # contains subordinate CMakeLists to build GUI
+add_subdirectory(stlink-gui)      # contains subordinate CMakeLists to build GUI
 add_subdirectory(cmake/packaging) # contains subordinate CMakeLists to build packages
 add_subdirectory(tests)           # contains subordinate CMakeLists to build test executables
 
