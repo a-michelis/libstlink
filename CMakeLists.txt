@@ -29,7 +29,7 @@ include(${CMAKE_MODULE_PATH}/get_version.cmake) # Determine project version
 
 include(GNUInstallDirs) # Define GNU standard installation directories
 
-## Test execution with ctest, for every build type: the test executables (tests/) are built
+## Test execution with ctest, for every build type: the test executables (each component's tests/) are built
 # in all of them. add_test() generates tests only if enable_testing() has been called, which
 # include(CTest) does unless BUILD_TESTING is OFF.
 # (https://cmake.org/cmake/help/latest/command/add_test.html)
@@ -444,7 +444,17 @@ add_subdirectory(doc/api)         # contains subordinate CMakeLists to generate 
 # Optional build components
 add_subdirectory(stlink-gui)      # contains subordinate CMakeLists to build GUI
 add_subdirectory(cmake/packaging) # contains subordinate CMakeLists to build packages
-add_subdirectory(tests)           # contains subordinate CMakeLists to build test executables
+
+# Tests: each component's tests/, with the helpers of cmake/modules/stlink_test.cmake
+include(${CMAKE_MODULE_PATH}/stlink_test.cmake)
+add_subdirectory(stlink-env/tests)
+add_subdirectory(stlink/tests)
+add_subdirectory(st-common/tests)
+add_subdirectory(st-info/tests)
+add_subdirectory(st-flash/tests)
+add_subdirectory(st-util/tests)
+add_subdirectory(st-trace/tests)
+add_subdirectory(st-server/tests)
 
 
 ###

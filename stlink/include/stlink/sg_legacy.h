@@ -164,7 +164,7 @@ stlink_t* stlink_v1_open_inner(const int32_t verbose);
  * Open the first ST-LINK/V1 with the legacy SCSI/USB mass storage backend.
  *
  * Enters SWD mode, optionally resets the target (RESET_AUTO) and loads the
- * target parameters. Only used by the hardware test tests/sg_legacy.c:
+ * target parameters. Only used by the hardware test stlink/tests/sg_legacy.c:
  * stlink_open_usb() supports the ST-LINK/V1 as well.
  *
  * @deprecated Use stlink_open_usb(), which drives the ST-LINK/V1 with the

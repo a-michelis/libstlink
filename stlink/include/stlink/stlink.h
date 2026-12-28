@@ -678,7 +678,7 @@ int32_t stlink_reset(stlink_t *sl, enum reset_type type);
 /**
  * @brief  Set the program counter, run the core and wait while it is halted.
  * @deprecated Only used by the hardware test of the ST-LINK/V1 backend
- *             (tests/sg_legacy.c). Set the program counter with
+ *             (stlink/tests/sg_legacy.c). Set the program counter with
  *             stlink_write_reg() (index 15) and start the core with stlink_run().
  * @ingroup api_legacy
  * @param  sl   device handle

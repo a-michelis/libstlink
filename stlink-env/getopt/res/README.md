@@ -32,7 +32,7 @@ The stlink copy has been modified since the import (`no_argument`, `required_arg
 
 Later upstream changes taken over into `getopt.c`:
 
-- commit 1515ad2 (2023-06-24): in `getopt_long()` an exact match of a long option name takes precedence over abbreviations, so that an option whose name is a prefix of another option name can be given (test: `tests/getopt.c`)
+- commit 1515ad2 (2023-06-24): in `getopt_long()` an exact match of a long option name takes precedence over abbreviations, so that an option whose name is a prefix of another option name can be given (test: `stlink-env/tests/getopt.c`)
 - commit 9d3d387 (2024-03-03): explicit conversion of the option index for `longindex`; likewise the length of the option name is converted explicitly to the local fixed-width type
 
 The other upstream changes after commit c04a30e are not included.

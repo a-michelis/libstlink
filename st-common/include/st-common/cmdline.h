@@ -44,7 +44,7 @@
   *         string gives 0, negative numbers are passed through)
   * @note   Part of the tools, not of the library: command line parsing belongs
   *         into the application. Same behaviour as the deprecated library
-  *         function arg_parse_freq(), checked by tests/aliases.c.
+  *         function arg_parse_freq(), checked by st-common/tests/aliases.c.
   */
 int32_t cmdline_parse_freq(const char *str);
 

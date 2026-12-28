@@ -51,7 +51,7 @@ extern "C" {
 /**
  * @name USB vendor and product ids of the ST-LINK versions
  * Kept for compatibility. The library itself uses the table of ST-LINK variants
- * in stlink_hw.c, which these macros follow (checked by tests/hw.c).
+ * in stlink_hw.c, which these macros follow (checked by stlink/tests/hw.c).
  */
 /** @{ */
 #define STLINK_USB_VID_ST                   0x0483
