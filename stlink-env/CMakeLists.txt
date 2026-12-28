@@ -1,5 +1,5 @@
 ###
-# System-specific definitions, header files and libraries
+# The POSIX drop-ins, system-specific definitions and libraries
 ###
 
 # Check for system-specific additional header files and libraries
@@ -9,7 +9,6 @@ include(CheckSymbolExists)
 
 set(STLINK_DEFINITIONS)      # collect all system-specific compiler definitions here
 set(STLINK_COMPILE_OPTIONS)  # collect all system-specific compiler flags here
-set(STLINK_SYS_HEADERS)      # drop-in <sys/...> headers for systems without them
 
 # ====================================================================================================
 
@@ -24,10 +23,6 @@ if (WIN32)
                                 # winsock2.h regardless of include order (libusb.h drags in windows.h
                                 # ahead of remote.h/win32_socket.h in some TUs)
     )
-
-    # drop-in POSIX headers, found by their POSIX names (getopt.h: for the tools, which include it)
-    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
-                                    ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include)
 
 endif()
 
@@ -85,26 +80,12 @@ endif()
 ### Check for C standard library include files [POSIX]
 
 CHECK_INCLUDE_FILE(sys/mman.h STLINK_HAVE_SYS_MMAN_H)
-if (NOT STLINK_HAVE_SYS_MMAN_H AND WIN32)
-    # drop-in sys/mman.h: on the include path only where the system has none
-    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/mman/include)
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/mman/src/sys_mmap.c)
-    list(APPEND STLINK_SYS_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/mman/include/sys/mman.h)
-endif()
 
 CHECK_INCLUDE_FILE(sys/time.h STLINK_HAVE_SYS_TIME_H)
-if (NOT STLINK_HAVE_SYS_TIME_H AND WIN32)
-    # drop-in sys/time.h: on the include path only where the system has none
-    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/time/include)
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/time/src/sys_time.c)
-    list(APPEND STLINK_SYS_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/time/include/sys/time.h)
-endif()
 
 CHECK_INCLUDE_FILE(unistd.h STLINK_HAVE_UNISTD_H)
 if (STLINK_HAVE_UNISTD_H)
     list(APPEND STLINK_DEFINITIONS -DSTLINK_HAVE_UNISTD_H)
-elseif (WIN32)
-    list(APPEND STLINK_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include/unistd.h)
 endif()
 
 
@@ -124,12 +105,124 @@ endif()
 
 # ====================================================================================================
 
-### Propagate system-specific additional definitions, sources, headers and libraries to parent scope
-set(STLINK_SOURCES ${STLINK_SOURCES} PARENT_SCOPE)
-set(STLINK_HEADERS ${STLINK_HEADERS} PARENT_SCOPE)
-set(STLINK_SYS_HEADERS ${STLINK_SYS_HEADERS} PARENT_SCOPE)   # drop-in <sys/...> headers, installed into sys/
+
+# --------------------------------------------------------------------------------------------------
+# The POSIX drop-ins
+#
+# One target per drop-in, always defined, so that a consumer links it without an if: where the
+# system lacks the header, an OBJECT library with its source and header (an INTERFACE library for
+# the header-only unistd), elsewhere an empty INTERFACE library. A consumer links each drop-in it
+# uses directly: a direct link of an OBJECT library brings its code and its header together, a
+# consumer further down gets the header only, the code being in what it links.
+# --------------------------------------------------------------------------------------------------
+
+# The definitions and options the root sets for its targets, for the drop-ins of this directory
+add_definitions(${STLINK_DEFINITIONS})
+add_compile_options(${STLINK_COMPILE_OPTIONS})
+
+# getopt.h, getopt_long(): Windows, for the tools (compiled into st-common)
+if (WIN32)
+    add_library(stlink-env-getopt OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/getopt/src/getopt.c)
+
+    target_include_directories(
+        stlink-env-getopt
+        PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include
+    )
+
+    # MSVC: installed with the library, as before
+    if (MSVC)
+        install(
+            FILES
+                ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include/getopt.h
+            DESTINATION
+                ${STLINK_INCLUDE_PATH}
+        )
+    endif()
+else ()
+    add_library(stlink-env-getopt INTERFACE)
+endif()
+
+# unistd.h: Windows, a header only (the POSIX names mapped to the MSVC ones)
+add_library(stlink-env-unistd INTERFACE)
+
+if (WIN32)
+    target_include_directories(
+        stlink-env-unistd
+        INTERFACE
+            ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
+    )
+
+    # installed with the library, whose installed headers include it, where the system has none
+    if (NOT STLINK_HAVE_UNISTD_H)
+        install(
+            FILES
+                ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include/unistd.h
+            DESTINATION
+                ${STLINK_INCLUDE_PATH}
+        )
+    endif()
+endif()
+
+# sys/mman.h, mmap(): where the system has none; its header includes unistd.h
+if (NOT STLINK_HAVE_SYS_MMAN_H AND WIN32)
+    add_library(stlink-env-mman OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/mman/src/sys_mmap.c)
+
+    target_include_directories(
+        stlink-env-mman
+        PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/mman/include
+    )
+
+    target_link_libraries(
+        stlink-env-mman
+        PUBLIC
+            stlink-env-unistd
+    )
+
+    # compiled into the shared library too
+    set_target_properties(stlink-env-mman PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # installed with the library, whose installed headers include it; into sys/ as <sys/mman.h>
+    install(
+        FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/mman/include/sys/mman.h
+        DESTINATION
+            ${STLINK_INCLUDE_PATH}/sys
+    )
+else ()
+    add_library(stlink-env-mman INTERFACE)
+endif()
+
+# sys/time.h, gettimeofday(): where the system has none (MSVC)
+if (NOT STLINK_HAVE_SYS_TIME_H AND WIN32)
+    add_library(stlink-env-time OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/time/src/sys_time.c)
+
+    target_include_directories(
+        stlink-env-time
+        PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}/time/include
+    )
+
+    # compiled into the shared library too
+    set_target_properties(stlink-env-time PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # installed with the library, whose installed headers include it; into sys/ as <sys/time.h>
+    install(
+        FILES
+            ${CMAKE_CURRENT_SOURCE_DIR}/time/include/sys/time.h
+        DESTINATION
+            ${STLINK_INCLUDE_PATH}/sys
+    )
+else ()
+    add_library(stlink-env-time INTERFACE)
+endif()
+
+
+# ====================================================================================================
+
+### Propagate system-specific additional definitions, headers and libraries to parent scope
 set(STLINK_DEFINITIONS ${STLINK_DEFINITIONS} PARENT_SCOPE)
 set(STLINK_COMPILE_OPTIONS ${STLINK_COMPILE_OPTIONS} PARENT_SCOPE)
-set(STLINK_INCLUDE_DIRS ${STLINK_INCLUDE_DIRS} PARENT_SCOPE)
 set(SSP_LIB ${SSP_LIB} PARENT_SCOPE)
 set(STLINK_RT_LIBRARY ${STLINK_RT_LIBRARY} PARENT_SCOPE)

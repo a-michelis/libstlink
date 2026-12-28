@@ -66,14 +66,16 @@ endif()
 # Dependencies
 ###
 
-# Set source and header file variables
-set(STLINK_HEADERS)
-set(STLINK_SOURCES)
+# The POSIX drop-ins (targets stlink-env-*), system-specific definitions and libraries
+# Set system-specific installation directory for header files
+# (type STRING: a relative path given with -D would be made absolute for the type PATH)
+if (WIN32)
+    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR} CACHE STRING "Main include install directory")
+else ()
+    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME} CACHE STRING "Main include install directory")
+endif()
 
-# Subordinate CMakeLists
-# for system-specific definitions, external libraries, source and header files
 add_subdirectory(stlink-env)
-include_directories(${STLINK_INCLUDE_DIRS})
 add_definitions(${STLINK_DEFINITIONS})
 add_compile_options(${STLINK_COMPILE_OPTIONS})
 
@@ -105,9 +107,8 @@ add_subdirectory(stlink)
 add_library(st-common STATIC st-common/src/cmdline.c)
 target_include_directories(st-common PUBLIC st-common/include/st-common)
 target_link_libraries(st-common PUBLIC libusb::libusb) # libusb.h, which usb.h of the library includes
-if (WIN32)
-    target_sources(st-common PRIVATE stlink-env/getopt/src/getopt.c)
-endif()
+# the drop-ins: getopt (code and header, for the tools), unistd (the library's headers include it)
+target_link_libraries(st-common PUBLIC stlink-env-getopt stlink-env-unistd)
 
 # Platform-specific library linking
 if (WIN32)

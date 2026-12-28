@@ -3,14 +3,6 @@
 # pkg-config and CMake package, device configuration and chip files
 ###
 
-# Set system-specific installation directory for header files
-# (type STRING: a relative path given with -D would be made absolute for the type PATH)
-if (WIN32)
-    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR} CACHE STRING "Main include install directory")
-else ()
-    set(STLINK_INCLUDE_PATH ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME} CACHE STRING "Main include install directory")
-endif()
-
 # Project version file
 configure_file("${PROJECT_SOURCE_DIR}/stlink/res/version.h.in"
                "${CMAKE_BINARY_DIR}/inc/version.h")
@@ -84,17 +76,12 @@ endif()
 set(STLINK_INSTALL_HEADERS ${STLINK_HEADERS})
 list(REMOVE_ITEM STLINK_INSTALL_HEADERS ${STLINK_LIB_PRIVATE_HEADERS})
 install(FILES ${STLINK_INSTALL_HEADERS} DESTINATION ${STLINK_INCLUDE_PATH})
-# drop-in <sys/...> headers keep their sys/ directory: installed flat, time.h would shadow <time.h>
-if (STLINK_SYS_HEADERS)
-    install(FILES ${STLINK_SYS_HEADERS} DESTINATION ${STLINK_INCLUDE_PATH}/sys)
-endif()
 
 if (MSVC)
-    # libusb_settings.h and unistd.h (both installed above) include these,
-    # so downstream consumers of stlink-static.lib need them too - v1.8.0
-    # shipped them, the vcpkg switch stopped bundling them (issue #2).
+    # libusb_settings.h (installed above) includes libusb.h, so downstream consumers of
+    # stlink-static.lib need it too - v1.8.0 shipped it, the vcpkg switch stopped bundling it
+    # (issue #2). getopt.h: installed by stlink-env/CMakeLists.txt.
     install(FILES "${LIBUSB_INCLUDE_DIR}/libusb.h" DESTINATION "${STLINK_INCLUDE_PATH}/libusb-1.0")
-    install(FILES ${CMAKE_SOURCE_DIR}/stlink-env/getopt/include/getopt.h DESTINATION ${STLINK_INCLUDE_PATH})
 endif()
 
 
@@ -141,6 +128,13 @@ set(STLINK_LIB_DEPENDENCIES libusb::libusb ${STLINK_THREAD_LIBRARY} ${STLINK_RT_
 if (WIN32)
     list(APPEND STLINK_LIB_DEPENDENCIES wsock32 ws2_32)
 endif()
+# The POSIX drop-ins the library and its headers use, linked directly: their code (mman, time) is
+# compiled into the library, their headers reach its users in the build tree. Not exported: the
+# installed library carries their headers itself (see above).
+list(APPEND STLINK_LIB_DEPENDENCIES
+    $<BUILD_INTERFACE:stlink-env-unistd>
+    $<BUILD_INTERFACE:stlink-env-mman>
+    $<BUILD_INTERFACE:stlink-env-time>)
 target_link_libraries(${STLINK_LIB_SHARED} ${STLINK_LIB_DEPENDENCIES})
 
 # Installation rules for shared library (DLL vs. SO):
