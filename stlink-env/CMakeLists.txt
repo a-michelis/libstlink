@@ -25,7 +25,7 @@ if (WIN32)
                                 # ahead of remote.h/win32_socket.h in some TUs)
     )
 
-    # drop-in POSIX headers, found by their POSIX names (unistd.h includes getopt.h)
+    # drop-in POSIX headers, found by their POSIX names (getopt.h: for the tools, which include it)
     list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
                                     ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include)
 
