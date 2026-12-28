@@ -25,15 +25,9 @@ if (WIN32)
                                 # ahead of remote.h/win32_socket.h in some TUs)
     )
 
-    # Include directories containing windows-specific header files
-    # drop-in POSIX headers (found by their POSIX names; unistd.h includes getopt.h) and the
-    # Winsock wrapper
+    # drop-in POSIX headers, found by their POSIX names (unistd.h includes getopt.h)
     list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
-                                    ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include
-                                    ${CMAKE_CURRENT_SOURCE_DIR}/socket/include/stlink-env)
-
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/socket/src/win32_socket.c)
-    list(APPEND STLINK_HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/socket/include/stlink-env/win32_socket.h)
+                                    ${CMAKE_CURRENT_SOURCE_DIR}/getopt/include)
 
 endif()
 
@@ -49,32 +43,6 @@ if (MSVC)
 endif()
 
 # ====================================================================================================
-
-### pthreads
-# One header, one implementation per platform, selected here rather than with
-# preprocessor branches inside a single file.
-
-list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/threads/include/stlink-env)
-
-if (WIN32)
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/threads/src/stlink_threads_win32.c)
-else ()
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/threads/src/stlink_threads_posix.c)
-endif()
-
-
-### filesystem lookups
-# Same arrangement as above: the executable's own location and walking a
-# directory have no portable spelling.
-
-list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/fs/include/stlink-env)
-
-if (WIN32)
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/fs/src/stlink_fs_win32.c)
-else ()
-    list(APPEND STLINK_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/fs/src/stlink_fs_posix.c)
-endif()
-
 
 ### libusb
 

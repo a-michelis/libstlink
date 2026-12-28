@@ -50,8 +50,8 @@ set(STLINK_INCLUDED_HEADERS
 set(STLINK_INTERNAL_HEADERS
     "${CMAKE_SOURCE_DIR}/stlink/include/stlink/calculate.h"
     "${CMAKE_SOURCE_DIR}/stlink/include/stlink/lib_md5.h"
-    "${CMAKE_SOURCE_DIR}/stlink-env/fs/include/stlink-env/stlink_fs.h"
-    "${CMAKE_SOURCE_DIR}/stlink-env/threads/include/stlink-env/stlink_threads.h")
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_fs.h"
+    "${CMAKE_SOURCE_DIR}/stlink/include/stlink/stlink_threads.h")
 # Internal, not installed: documented with the internal functions
 set(STLINK_LIB_PRIVATE_HEADERS
     "${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink/common_flash_internal.h"
@@ -65,6 +65,20 @@ list(APPEND STLINK_HEADERS ${STLINK_API_HEADERS} ${STLINK_INCLUDED_HEADERS} ${ST
 file(GLOB STLINK_LIB_SOURCES
     "${CMAKE_SOURCE_DIR}/stlink/src/*.c")
 list(APPEND STLINK_SOURCES ${STLINK_LIB_SOURCES})
+
+# The platform-aware abstraction layers of the library: threads (stlink_threads.h), file system
+# lookups (stlink_fs.h: the executable's own location, walking a directory) and, on Windows, the
+# Winsock wrapper (win32_socket.h). One implementation per platform in src/platform, selected here
+# rather than with preprocessor branches inside a single file.
+if (WIN32)
+    list(APPEND STLINK_SOURCES "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_threads_win32.c"
+                               "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_fs_win32.c"
+                               "${CMAKE_SOURCE_DIR}/stlink/src/platform/win32_socket.c")
+    list(APPEND STLINK_HEADERS "${CMAKE_SOURCE_DIR}/stlink/include/stlink/win32_socket.h")
+else ()
+    list(APPEND STLINK_SOURCES "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_threads_posix.c"
+                               "${CMAKE_SOURCE_DIR}/stlink/src/platform/stlink_fs_posix.c")
+endif()
 
 # Install library header files, except the internal ones
 set(STLINK_INSTALL_HEADERS ${STLINK_HEADERS})
