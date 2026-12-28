@@ -3,7 +3,7 @@
 ###
 
 foreach (test usb sg_legacy)
-    stlink_add_test(${test} MANUAL LIB ${TEST_LIB})
+    stlink_add_test(${test} MANUAL LIB ${STLINK_LIB_SHARED})
 endforeach ()
 
 # These tests call library internal functions (STLINK_LOCAL), which the shared
@@ -13,7 +13,7 @@ foreach (test logging progress hw)
 endforeach ()
 
 foreach (test target_info read_mem write_mem error compat)
-    stlink_add_test(${test} LIB ${TEST_LIB})
+    stlink_add_test(${test} LIB ${STLINK_LIB_SHARED})
 endforeach ()
 
 # Hardware-free tests of the libusb backend: the libusb functions called by the
@@ -44,7 +44,7 @@ endif ()
 # Hardware-free test of the request dispatch of st-server with a backend whose
 # members are all NULL; the client side is a socket pair (POSIX).
 if (NOT WIN32)
-    stlink_add_test(remote-serve LIB ${TEST_LIB})
+    stlink_add_test(remote-serve LIB ${STLINK_LIB_SHARED})
 endif ()
 
 # The tests that use private headers of the library (the internals of the USB backends, stlink_hw.h,

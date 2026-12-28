@@ -3,12 +3,9 @@
 # The test support shared by several components lives in testing/ at the root (test_util.h);
 # every test gets it on its include path.
 
-# The library the tests link by default: the shared one, on Windows the static one
-if (WIN32)
-    set(TEST_LIB ${STLINK_LIB_STATIC})
-else ()
-    set(TEST_LIB ${STLINK_LIB_SHARED})
-endif()
+# The tests link the shared library (STLINK_LIB_SHARED) like the tools; those that call internal
+# functions (STLINK_LOCAL) name the static one (STLINK_LIB_STATIC), which the shared one does not
+# export.
 
 # stlink_add_test(<name> [MANUAL] [LIB <library>] [SOURCES <file>...] [INCLUDES <directory>...] [WRAP <function>...])
 # Build test-<name> from <name>.c (with '_' for '-') and SOURCES, and register it with ctest.

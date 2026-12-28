@@ -3,7 +3,7 @@
 ###
 
 # Hardware-free test of the semihosting of st-util with a mock backend
-stlink_add_test(semihosting LIB ${TEST_LIB}
+stlink_add_test(semihosting LIB ${STLINK_LIB_SHARED}
     SOURCES "${CMAKE_SOURCE_DIR}/st-util/src/semihosting.c"
     INCLUDES "${CMAKE_SOURCE_DIR}/st-util/include")
 

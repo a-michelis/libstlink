@@ -29,6 +29,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/stlink/res/config/chips")
 endif ()
 
-stlink_add_test(flash LIB ${TEST_LIB} SOURCES ${ST_FLASH_OPTS} INCLUDES ${ST_FLASH_INCLUDES})
+stlink_add_test(flash LIB ${STLINK_LIB_SHARED} SOURCES ${ST_FLASH_OPTS} INCLUDES ${ST_FLASH_INCLUDES})
 
 stlink_add_version_test(st-flash)

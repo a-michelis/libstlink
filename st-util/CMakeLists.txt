@@ -28,12 +28,12 @@ target_include_directories(
 )
 
 # st-common: the command line helpers the tools share
-# STLINK_LIB_TO_LINK: the library, shared (static on Windows), chosen by the root CMakeLists.txt
+# stlink-shared: the library; the tools use only its public API (STLINK_API), on every platform
 target_link_libraries(
     st-util
     PRIVATE
         st-common
-        ${STLINK_LIB_TO_LINK}
+        ${STLINK_LIB_SHARED}
 )
 
 

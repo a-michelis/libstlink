@@ -84,15 +84,6 @@ add_subdirectory(stlink)
 # Build toolset executables
 ###
 
-# Platform-specific library linking
-if (WIN32)
-    set(STLINK_LIB_TO_LINK ${STLINK_LIB_STATIC})
-else ()
-    set(STLINK_LIB_TO_LINK ${STLINK_LIB_SHARED})
-endif()
-
-message(STATUS "STLINK_LIB_TO_LINK: ${STLINK_LIB_TO_LINK}")
-
 # st-common, the helpers the tools share, and the tools: each in its own directory
 add_subdirectory(st-common)
 foreach (tool st-info st-trace st-server st-flash st-util)
