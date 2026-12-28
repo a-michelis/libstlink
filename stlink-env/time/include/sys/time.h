@@ -1,6 +1,6 @@
 /**
   ******************************************************************************
-  * @file             sys_time.h
+  * @file             time.h
   * @brief            gettimeofday() for Windows
   * @copyright        Copyright (c) 2026 stlink-org. All rights reserved.
   * @date             2026-10-08
@@ -12,17 +12,10 @@
   */
 
 
-#ifndef SYS_TIME_H
-#define SYS_TIME_H
+#ifndef STLINK_ENV_SYS_TIME_H
+#define STLINK_ENV_SYS_TIME_H
 
 #include <stdint.h>
-
-
-#ifdef STLINK_HAVE_SYS_TIME_H
-
-#include <sys/time.h>
-
-#else
 
 #include <winsock2.h> // struct timeval, including with WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -34,6 +27,4 @@ struct timezone {
 
 int32_t gettimeofday(struct timeval *tv, struct timezone *tz);
 
-#endif // STLINK_HAVE_SYS_TIME_H
-
-#endif // SYS_TIME_H
+#endif // STLINK_ENV_SYS_TIME_H

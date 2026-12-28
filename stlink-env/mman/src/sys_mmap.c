@@ -12,7 +12,7 @@
   */
 
 
-#include "sys_mmap.h"
+#include <sys/mman.h>
 
 
 void *mmap(void *addr, uint32_t len, int32_t prot, int32_t flags, int32_t fd, int64_t offset) {

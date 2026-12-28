@@ -16,13 +16,9 @@
 #define HELPER_H
 
 /* Not needed here: kept for source compatibility, v1.9.0 made the declarations of
- * <sys/time.h> available through this header. Without STLINK_HAVE_SYS_TIME_H the
- * replacement of v1.9.0 is used only on MSVC, which has no <sys/time.h>. */
-#if defined(STLINK_HAVE_SYS_TIME_H) || !defined(_MSC_VER)
+ * <sys/time.h> available through this header. A system without <sys/time.h> (MSVC)
+ * gets the drop-in of stlink-env/time. */
 #include <sys/time.h>
-#else
-#include <sys_time.h>
-#endif // STLINK_HAVE_SYS_TIME_H || !_MSC_VER
 
 #include <stdint.h>
 #include <stddef.h>

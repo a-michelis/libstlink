@@ -36,10 +36,10 @@ License: BSD-3-clause
  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/stlink-env/getopt/*
+Files: stlink-env/getopt/*
 Copyright: 2012-2023, Kim Gräsman
 Comment: getopt_port, https://github.com/kimgr/getopt_port; see
- src/stlink-env/getopt/README.md for the origin in stlink.
+ stlink-env/getopt/res/README.md for the origin in stlink.
 License: BSD-3-clause
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions are met:
@@ -63,7 +63,7 @@ License: BSD-3-clause
  (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
  SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-Files: src/stlink-env/win32/unistd.h
+Files: stlink-env/unistd/include/unistd.h
 Copyright: 2009 AShelly (https://stackoverflow.com/users/10396/ashelly)
 Comment: Based on the answer of AShelly to the Stack Overflow question "Is there
  a replacement for unistd.h for Windows (Visual C)?",

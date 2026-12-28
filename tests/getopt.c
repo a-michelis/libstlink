@@ -13,7 +13,7 @@
 
 /*
  * The Windows builds of st-util, st-trace and st-server use the getopt_long() of
- * src/stlink-env/getopt. This test links that implementation on every platform and
+ * stlink-env/getopt. This test links that implementation on every platform and
  * checks the matching of long options: an exact match takes precedence over
  * abbreviations (getopt_port commit 1515ad2), a unique abbreviation is accepted,
  * an ambiguous abbreviation and an unknown option are rejected, and arguments

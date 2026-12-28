@@ -9,6 +9,7 @@ include(CheckSymbolExists)
 
 set(STLINK_DEFINITIONS)      # collect all system-specific compiler definitions here
 set(STLINK_COMPILE_OPTIONS)  # collect all system-specific compiler flags here
+set(STLINK_SYS_HEADERS)      # drop-in <sys/...> headers for systems without them
 
 # ====================================================================================================
 
@@ -25,10 +26,12 @@ if (WIN32)
     )
 
     # Include directories containing windows-specific header files
-    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/win32)
+    # drop-in POSIX header (found by its POSIX name) and the Winsock wrapper
+    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/unistd/include
+                                    ${CMAKE_CURRENT_SOURCE_DIR}/socket/include/stlink-env)
 
-    list(APPEND STLINK_SOURCES src/stlink-env/win32/win32_socket.c)
-    list(APPEND STLINK_HEADERS src/stlink-env/win32/win32_socket.h)
+    list(APPEND STLINK_SOURCES stlink-env/socket/src/win32_socket.c)
+    list(APPEND STLINK_HEADERS stlink-env/socket/include/stlink-env/win32_socket.h)
 
 endif()
 
@@ -49,12 +52,12 @@ endif()
 # One header, one implementation per platform, selected here rather than with
 # preprocessor branches inside a single file.
 
-list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/pthreads)
+list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/threads/include/stlink-env)
 
 if (WIN32)
-    list(APPEND STLINK_SOURCES src/stlink-env/pthreads/stlink_threads_win32.c)
+    list(APPEND STLINK_SOURCES stlink-env/threads/src/stlink_threads_win32.c)
 else ()
-    list(APPEND STLINK_SOURCES src/stlink-env/pthreads/stlink_threads_posix.c)
+    list(APPEND STLINK_SOURCES stlink-env/threads/src/stlink_threads_posix.c)
 endif()
 
 
@@ -62,12 +65,12 @@ endif()
 # Same arrangement as above: the executable's own location and walking a
 # directory have no portable spelling.
 
-list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/fs)
+list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/fs/include/stlink-env)
 
 if (WIN32)
-    list(APPEND STLINK_SOURCES src/stlink-env/fs/stlink_fs_win32.c)
+    list(APPEND STLINK_SOURCES stlink-env/fs/src/stlink_fs_win32.c)
 else ()
-    list(APPEND STLINK_SOURCES src/stlink-env/fs/stlink_fs_posix.c)
+    list(APPEND STLINK_SOURCES stlink-env/fs/src/stlink_fs_posix.c)
 endif()
 
 
@@ -112,26 +115,26 @@ endif()
 ### Check for C standard library include files [POSIX]
 
 CHECK_INCLUDE_FILE(sys/mman.h STLINK_HAVE_SYS_MMAN_H)
-if (STLINK_HAVE_SYS_MMAN_H)
-    list(APPEND STLINK_DEFINITIONS -DSTLINK_HAVE_SYS_MMAN_H)
-elseif (WIN32)
-    list(APPEND STLINK_SOURCES src/stlink-env/win32/sys_mmap.c)
-    list(APPEND STLINK_HEADERS src/stlink-env/win32/sys_mmap.h)
+if (NOT STLINK_HAVE_SYS_MMAN_H AND WIN32)
+    # drop-in sys/mman.h: on the include path only where the system has none
+    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/mman/include)
+    list(APPEND STLINK_SOURCES stlink-env/mman/src/sys_mmap.c)
+    list(APPEND STLINK_SYS_HEADERS stlink-env/mman/include/sys/mman.h)
 endif()
 
 CHECK_INCLUDE_FILE(sys/time.h STLINK_HAVE_SYS_TIME_H)
-if (STLINK_HAVE_SYS_TIME_H)
-    list(APPEND STLINK_DEFINITIONS -DSTLINK_HAVE_SYS_TIME_H)
-elseif (WIN32)
-    list(APPEND STLINK_SOURCES src/stlink-env/win32/sys_time.c)
-    list(APPEND STLINK_HEADERS src/stlink-env/win32/sys_time.h)
+if (NOT STLINK_HAVE_SYS_TIME_H AND WIN32)
+    # drop-in sys/time.h: on the include path only where the system has none
+    list(APPEND STLINK_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/time/include)
+    list(APPEND STLINK_SOURCES stlink-env/time/src/sys_time.c)
+    list(APPEND STLINK_SYS_HEADERS stlink-env/time/include/sys/time.h)
 endif()
 
 CHECK_INCLUDE_FILE(unistd.h STLINK_HAVE_UNISTD_H)
 if (STLINK_HAVE_UNISTD_H)
     list(APPEND STLINK_DEFINITIONS -DSTLINK_HAVE_UNISTD_H)
 elseif (WIN32)
-    list(APPEND STLINK_HEADERS src/stlink-env/win32/unistd.h)
+    list(APPEND STLINK_HEADERS stlink-env/unistd/include/unistd.h)
 endif()
 
 
@@ -154,6 +157,7 @@ endif()
 ### Propagate system-specific additional definitions, sources, headers and libraries to parent scope
 set(STLINK_SOURCES ${STLINK_SOURCES} PARENT_SCOPE)
 set(STLINK_HEADERS ${STLINK_HEADERS} PARENT_SCOPE)
+set(STLINK_SYS_HEADERS ${STLINK_SYS_HEADERS} PARENT_SCOPE)   # drop-in <sys/...> headers, installed into sys/
 set(STLINK_DEFINITIONS ${STLINK_DEFINITIONS} PARENT_SCOPE)
 set(STLINK_COMPILE_OPTIONS ${STLINK_COMPILE_OPTIONS} PARENT_SCOPE)
 set(STLINK_INCLUDE_DIRS ${STLINK_INCLUDE_DIRS} PARENT_SCOPE)

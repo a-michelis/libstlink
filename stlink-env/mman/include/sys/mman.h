@@ -1,6 +1,6 @@
 /**
   ******************************************************************************
-  * @file             sys_mmap.h
+  * @file             mman.h
   * @brief            mmap() and munmap() for Windows
   * @copyright        Copyright (c) 2026 stlink-org. All rights reserved.
   * @date             2026-10-08
@@ -12,8 +12,8 @@
   */
 
 
-#ifndef SYS_MMAP_H
-#define SYS_MMAP_H
+#ifndef STLINK_ENV_SYS_MMAN_H
+#define STLINK_ENV_SYS_MMAN_H
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -24,9 +24,6 @@
 #include <sys/types.h>
 
 
-#ifdef STLINK_HAVE_SYS_MMAN_H
-#include <sys/mman.h>
-#else
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,6 +44,4 @@ int32_t munmap(void *addr, uint32_t len);
 }
 #endif // __cplusplus
 
-#endif // STLINK_HAVE_SYS_MMAN_H
-
-#endif // SYS_MMAP_H
+#endif // STLINK_ENV_SYS_MMAN_H

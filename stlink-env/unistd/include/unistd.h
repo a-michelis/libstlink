@@ -47,7 +47,7 @@ typedef SSIZE_T ssize_t;
 #pragma warning(pop)
 #endif
 
-#include <getopt.h>  // getopt_port, see src/stlink-env/getopt/README.md
+#include <getopt.h>  // getopt_port, see stlink-env/getopt/res/README.md
 #include <process.h> // for getpid() and the exec..() family
 #include <direct.h>  // for _getcwd() and _chdir()
 

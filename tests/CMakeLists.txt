@@ -126,11 +126,11 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMPILE_OPTIONS -Wno-missing-prototypes)
 endif ()
 
-# getopt_long() of src/stlink-env/getopt, which the Windows builds of st-util, st-trace and
+# getopt_long() of stlink-env/getopt, which the Windows builds of st-util, st-trace and
 # st-server use; the test does not use the library and runs on every platform.
 stlink_add_test(getopt
-    SOURCES "${CMAKE_SOURCE_DIR}/src/stlink-env/getopt/getopt.c"
-    INCLUDES "${CMAKE_SOURCE_DIR}/src/stlink-env/getopt")
+    SOURCES "${CMAKE_SOURCE_DIR}/stlink-env/getopt/src/getopt.c"
+    INCLUDES "${CMAKE_SOURCE_DIR}/stlink-env/getopt/include")
 
 # Hardware-free test of the option --version of the tools: the version is printed without opening
 # an ST-LINK and without loading the chip description files, so the output starts with it and holds

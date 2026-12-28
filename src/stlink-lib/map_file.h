@@ -26,14 +26,9 @@
 #include <string.h>
 
 /* Not needed here: kept for source compatibility, v1.9.0 made the declarations of
- * <sys/mman.h> (mmap(), PROT_*, MAP_*) available through this header. Without
- * STLINK_HAVE_SYS_MMAN_H the replacement of v1.9.0 is used on Windows, which has
- * no <sys/mman.h>. */
-#if defined(STLINK_HAVE_SYS_MMAN_H) || !defined(_WIN32)
-    #include <sys/mman.h> // use system-header
-#else
-    #include <sys_mmap.h> // implemented fallback
-#endif // STLINK_HAVE_SYS_MMAN_H || !_WIN32
+ * <sys/mman.h> (mmap(), PROT_*, MAP_*) available through this header. A system
+ * without <sys/mman.h> gets the drop-in of stlink-env/mman. */
+#include <sys/mman.h>
 
 #include <unistd.h>
 

@@ -72,8 +72,8 @@ set(STLINK_SOURCES)
 
 # Subordinate CMakeLists
 # for system-specific definitions, external libraries, source and header files
-add_subdirectory(src/stlink-env)
-include_directories(src/stlink-env)
+add_subdirectory(stlink-env)
+include_directories(src/stlink-env)        # libusb_settings.h
 include_directories(${STLINK_INCLUDE_DIRS})
 add_definitions(${STLINK_DEFINITIONS})
 add_compile_options(${STLINK_COMPILE_OPTIONS})
@@ -106,7 +106,7 @@ configure_file("${PROJECT_SOURCE_DIR}/inc/version.h.in"
 # Define source- and headerfiles for stlink library
 # Header files, each listed once in the group that says whether it is installed for applications
 # and where it is documented (doc/api), so that a new header is only installed when added here.
-# The Windows-specific ones are added by src/stlink-env/CMakeLists.txt.
+# The Windows-specific ones are added by stlink-env/CMakeLists.txt.
 # Public API: installed and documented
 set(STLINK_API_HEADERS
     "${CMAKE_SOURCE_DIR}/inc/stlink.h"
@@ -138,8 +138,8 @@ set(STLINK_INCLUDED_HEADERS
 set(STLINK_INTERNAL_HEADERS
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/calculate.h"
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/lib_md5.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-env/fs/stlink_fs.h"
-    "${CMAKE_SOURCE_DIR}/src/stlink-env/pthreads/stlink_threads.h")
+    "${CMAKE_SOURCE_DIR}/stlink-env/fs/include/stlink-env/stlink_fs.h"
+    "${CMAKE_SOURCE_DIR}/stlink-env/threads/include/stlink-env/stlink_threads.h")
 # Internal, not installed: documented with the internal functions
 set(STLINK_LIB_PRIVATE_HEADERS
     "${CMAKE_SOURCE_DIR}/src/stlink-lib/common_flash_internal.h"
@@ -158,13 +158,17 @@ list(APPEND STLINK_SOURCES ${STLINK_LIB_SOURCES})
 set(STLINK_INSTALL_HEADERS ${STLINK_HEADERS})
 list(REMOVE_ITEM STLINK_INSTALL_HEADERS ${STLINK_LIB_PRIVATE_HEADERS})
 install(FILES ${STLINK_INSTALL_HEADERS} DESTINATION ${STLINK_INCLUDE_PATH})
+# drop-in <sys/...> headers keep their sys/ directory: installed flat, time.h would shadow <time.h>
+if (STLINK_SYS_HEADERS)
+    install(FILES ${STLINK_SYS_HEADERS} DESTINATION ${STLINK_INCLUDE_PATH}/sys)
+endif()
 
 if (MSVC)
     # libusb_settings.h and unistd.h (both installed above) include these,
     # so downstream consumers of stlink-static.lib need them too - v1.8.0
     # shipped them, the vcpkg switch stopped bundling them (issue #2).
     install(FILES "${LIBUSB_INCLUDE_DIR}/libusb.h" DESTINATION "${STLINK_INCLUDE_PATH}/libusb-1.0")
-    install(FILES src/stlink-env/getopt/getopt.h DESTINATION ${STLINK_INCLUDE_PATH})
+    install(FILES stlink-env/getopt/include/getopt.h DESTINATION ${STLINK_INCLUDE_PATH})
 endif()
 
 
@@ -350,8 +354,8 @@ add_library(st-common STATIC src/st-common/cmdline.c)
 target_include_directories(st-common PUBLIC src/st-common)
 target_link_libraries(st-common PUBLIC libusb::libusb) # libusb.h, which usb.h of the library includes
 if (WIN32)
-    include_directories(src/stlink-env/getopt)
-    target_sources(st-common PRIVATE src/stlink-env/getopt/getopt.c)
+    include_directories(stlink-env/getopt/include)
+    target_sources(st-common PRIVATE stlink-env/getopt/src/getopt.c)
 endif()
 
 # Platform-specific library linking
