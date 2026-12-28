@@ -35,7 +35,7 @@ extern "C" {
 
 /**
  * Parameters of a device, read from a chip description file (*.chip).
- * See stlink_chipid_get_params() and the files in config/chips.
+ * See stlink_chipid_get_params() and the files in stlink/res/config/chips.
  */
 struct stlink_chipid_params {
     char *dev_type;                   ///< name of the device, e.g. "F4xx"

@@ -105,7 +105,7 @@ SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="374b", \
 
 and the `idVendor` of `0483` and `idProduct` of `374b` matches the vendor id from the `lsusb` output.
 
-Make sure that you have all files from [/config/udev/rules.d](https://github.com/stlink-org/stlink/tree/master/config/udev/rules.d) in your `/lib/udev/rules.d` directory. After copying new files or editing existing files in `/lib/udev/rules.d` you should run the following:
+Make sure that you have all files from [/stlink/res/udev/rules.d](https://github.com/stlink-org/stlink/tree/master/stlink/res/udev/rules.d) in your `/lib/udev/rules.d` directory. After copying new files or editing existing files in `/lib/udev/rules.d` you should run the following:
 
 ```
 sudo udevadm control --reload-rules
@@ -150,7 +150,7 @@ A failure of chip identification results in one of the following messages:
 
 - `ERROR device.c: Can not connect to target. Please use 'connect under reset' and try again` --> The CPUID register of the core could not be read or does not show ARM as implementer: the target does not respond on the debug interface.
 - `ERROR device.c: Could not find chip id!` --> The core responds, but the chip ID could not be read or is 0.
-- `WARN device.c: unknown chip id! 0x...` --> The chip ID (the 12 bit device ID) was read, but no chip description file (`*.chip`, see `config/chips`) describes it: the device is not supported, or the chip description files were not found (message `Can't find any chip description file`).
+- `WARN device.c: unknown chip id! 0x...` --> The chip ID (the 12 bit device ID) was read, but no chip description file (`*.chip`, see `stlink/res/config/chips`) describes it: the device is not supported, or the chip description files were not found (message `Can't find any chip description file`).
 
 In the first two cases `st-info --probe` displays `chipid: 0x000`. The following problems may lead to them:
 

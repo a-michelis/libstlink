@@ -87,7 +87,7 @@
 
 /**
  * @defgroup api_chipid Chip database
- * @brief Device parameters from the chip description files in config/chips.
+ * @brief Device parameters from the chip description files in stlink/res/config/chips.
  */
 
 /**

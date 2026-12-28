@@ -131,7 +131,7 @@ static const struct macro_value macros[] = {
 };
 
 /* Chip description files as written for v1.9.0 ("L5_U5"), with the chip ids of
- * config/chips, and files that check the order of the keywords. */
+ * stlink/res/config/chips, and files that check the order of the keywords. */
 static const struct chip_file chip_files[] = {
     {"L5x2xx.chip", "dev_type STM32L5x2xx\nchip_id 0x472\nflash_type L5_U5\nflash_pagesize 0x800\n"},
     {"U535_U545.chip", "dev_type STM32U535_U545\nchip_id 0x455\nflash_type L5_U5\nflash_pagesize 0x2000\n"},

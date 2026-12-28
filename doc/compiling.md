@@ -153,11 +153,11 @@ By default most distributions don't allow access to USB devices.
 In this context udev rules, which create devices nodes, are necessary to run the tools without root permissions.
 To achieve this you need to ensure that the group `plugdev` exists and the user who is trying to access these devices is a member of this group.
 
-Within the sourcefolder of the project, these rules are located in the subdirectory `config/udev/rules.d` and are automatically installed along with `sudo make install` on linux.
+Within the sourcefolder of the project, these rules are located in the subdirectory `stlink/res/udev/rules.d` and are automatically installed along with `sudo make install` on linux.
 Afterwards it may be necessary to reload the udev rules:
 
 ```sh
-$ sudo cp -a config/udev/rules.d/* /lib/udev/rules.d/
+$ sudo cp -a stlink/res/udev/rules.d/* /lib/udev/rules.d/
 $ sudo udevadm control --reload-rules
 $ sudo udevadm trigger
 ```
@@ -174,7 +174,7 @@ Choose one of the following options _before_ connecting the device to your compu
   1. `echo "options usb-storage quirks=483:3744:i" >> /etc/modprobe.conf`
   2. `modprobe -r usb-storage && modprobe usb-storage`
 - _OR_
-  1. `cp config/modprobe.d/stlink_v1.conf /etc/modprobe.d` (done by `make install`)
+  1. `cp stlink/res/modprobe.d/stlink_v1.conf /etc/modprobe.d` (done by `make install`)
   2. `modprobe -r usb-storage && modprobe usb-storage`
 
 ## Build options

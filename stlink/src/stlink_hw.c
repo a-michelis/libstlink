@@ -63,7 +63,7 @@
  * "STM32+Audio" firmware (added in #790), 0x374d STLINK-V3 USB loader (firmware
  * update mode). Not supported: 0x3755, the STLINK-V3PWR USB loader (OpenOCD).
  *
- * config/udev/rules.d/ and the STLINK_*_USB_PID() macros in usb.h follow this
+ * stlink/res/udev/rules.d/ and the STLINK_*_USB_PID() macros in usb.h follow this
  * table (tests/hw.c checks the macros).
  */
 static const struct stlink_hw_desc hw_table[] = {

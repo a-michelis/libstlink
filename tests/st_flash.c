@@ -62,7 +62,7 @@
  *  - option bytes of STM32WB/WL and L5: after a flash error of a word the
  *    programming is not started and the error is returned
  *  - STM32H7: a failed block write ends stlink_flashloader_write()
- *  - with the chip descriptions of config/chips: the option byte word of
+ *  - with the chip descriptions of stlink/res/config/chips: the option byte word of
  *    STM32F7, the option register of STM32F401xB/C, F410, F412 and F413, the
  *    write protection option bytes of STM32L1 (WRP1), the flash loader of
  *    every chip description (independent of the core id), the page size of
@@ -938,7 +938,7 @@ stlink_t *__wrap_stlink_open_usb(enum ugly_loglevel verbose, enum connect_type c
 
 /**
   * @brief  Private Helper Function
-  *         Set up the emulated target as a device of config/chips.
+  *         Set up the emulated target as a device of stlink/res/config/chips.
   * @param  chip_id  Device id of the chip description
   * @param  flash_kb Flash size in KiB that the flash size register reads
   * @retval The chip description, NULL if there is none for @p chip_id
@@ -3143,7 +3143,7 @@ static int32_t select_loader(stlink_t *sl, uint32_t chip_id, enum stm32_flash_ty
 /**
   * @brief  Private Helper Function
   *         stlink_flash_loader_write_to_sram(): every chip description in
-  *         config/chips whose device is programmed with a flash loader gets
+  *         stlink/res/config/chips whose device is programmed with a flash loader gets
   *         one, and the same one for every core id; a device that is in none
   *         of the chip id lists gets the loader by its core id.
   * @retval None
@@ -3276,7 +3276,7 @@ static void check_bank_mode_page_size(void) {
 
 /**
   * @brief  Private Helper Function
-  *         Memory sizes and addresses of chip descriptions in config/chips.
+  *         Memory sizes and addresses of chip descriptions in stlink/res/config/chips.
   * @retval None
   * @note   STM32F76x/F77x had the address of the flash on the ITCM interface
   *         as system memory, STM32F72x/F73x the system memory and the option

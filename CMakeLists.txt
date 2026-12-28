@@ -414,11 +414,11 @@ endif()
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     ## Install modprobe.d conf files to /etc/modprobe.d/ (explicitly hardcoded)
     set(STLINK_MODPROBED_DIR "/etc/modprobe.d" CACHE PATH "modprobe.d directory")
-    install(FILES ${CMAKE_SOURCE_DIR}/config/modprobe.d/stlink_v1.conf DESTINATION ${STLINK_MODPROBED_DIR})
+    install(FILES ${CMAKE_SOURCE_DIR}/stlink/res/modprobe.d/stlink_v1.conf DESTINATION ${STLINK_MODPROBED_DIR})
 
     ## Install udev rules files to /lib/udev/rules.d/ (explicitly hardcoded)
     set(STLINK_UDEV_RULES_DIR "/lib/udev/rules.d" CACHE PATH "udev rules directory")
-    file(GLOB RULES_FILES ${CMAKE_SOURCE_DIR}/config/udev/rules.d/*.rules)
+    file(GLOB RULES_FILES ${CMAKE_SOURCE_DIR}/stlink/res/udev/rules.d/*.rules)
     install(FILES ${RULES_FILES} DESTINATION ${STLINK_UDEV_RULES_DIR})
 endif()
 
@@ -428,9 +428,9 @@ endif()
 ###
 
 # MCU chip configuration files
-add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CHIPS_SRC_DIR="${CMAKE_SOURCE_DIR}/config/chips"> )
-file(GLOB CHIP_FILES ${CMAKE_SOURCE_DIR}/config/chips/*.chip)
-install(FILES ${CHIP_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/config/chips)
+add_compile_definitions( $<$<CONFIG:Debug>:STLINK_CHIPS_SRC_DIR="${CMAKE_SOURCE_DIR}/stlink/res/config/chips"> )
+# stlink/res/config holds only what is installed as share/stlink/config
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/stlink/res/config DESTINATION ${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME})
 
 # Documentation / manpages
 option(STLINK_GENERATE_MANPAGES "Generate manpages with pandoc" OFF)

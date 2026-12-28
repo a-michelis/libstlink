@@ -106,7 +106,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         COMPILE_DEFINITIONS main=st_flash_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
     # the chip descriptions of the source tree, for the checks that use them
-    target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/config/chips")
+    target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/stlink/res/config/chips")
 endif ()
 
 stlink_add_test(flash LIB ${TEST_LIB} SOURCES ${ST_FLASH_OPTS} INCLUDES ${ST_FLASH_INCLUDES})

@@ -35,11 +35,11 @@
 /*
  * !!! DO NOT MODIFY FLASH LOADERS DIRECTLY !!!
  *
- * Edit assembly files in the '/flashloaders' instead. The sizes of binary
+ * Edit assembly files in 'stlink/res/flashloaders' instead. The sizes of binary
  * flash loaders must be aligned by 4 (it's written by stlink_write_mem32)
  */
 
-// flashloaders/stm32f0.s -- compiled with thumb2
+// stlink/res/flashloaders/stm32f0.s -- compiled with thumb2
 static const uint8_t loader_code_stm32vl[] = {
     0x00, 0xbf, 0x00, 0xbf,
     0x09, 0x4f, 0x1f, 0x44,
@@ -56,7 +56,7 @@ static const uint8_t loader_code_stm32vl[] = {
     0x0c, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32f0.s -- thumb1 only, same sequence as for STM32VL, the bank offset in r3 is added
+// stlink/res/flashloaders/stm32f0.s -- thumb1 only, same sequence as for STM32VL, the bank offset in r3 is added
 static const uint8_t loader_code_stm32f0[] = {
     0xc0, 0x46, 0xc0, 0x46,
     0x08, 0x4f, 0x1f, 0x44,
@@ -74,7 +74,7 @@ static const uint8_t loader_code_stm32f0[] = {
     0x14, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32wb0.s
+// stlink/res/flashloaders/stm32wb0.s
 static const uint8_t loader_code_stm32wb0[] = {
     0x0b, 0x4b, 0xc9, 0x1a,
     0x89, 0x08, 0x09, 0x4f,
@@ -91,7 +91,7 @@ static const uint8_t loader_code_stm32wb0[] = {
     0x00, 0x00, 0x04, 0x10
 };
 
-// flashloaders/stm32lx.s -- compiled for armv6-m for compatibility with both
+// stlink/res/flashloaders/stm32lx.s -- compiled for armv6-m for compatibility with both
 // armv6-m cores (STM32L0) and armv7-m cores (STM32L1)
 static const uint8_t loader_code_stm32lx[] = {
     0x04, 0x68, 0x0c, 0x60,
@@ -100,7 +100,7 @@ static const uint8_t loader_code_stm32lx[] = {
     0x00, 0xbe, 0x00, 0x00
 };
 
-// flashloaders/stm32f4.s
+// stlink/res/flashloaders/stm32f4.s
 static const uint8_t loader_code_stm32f4[] = {
     0xdf, 0xf8, 0x24, 0xc0,
     0xdf, 0xf8, 0x24, 0xa0,
@@ -116,7 +116,7 @@ static const uint8_t loader_code_stm32f4[] = {
     0x0e, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32f4lv.s
+// stlink/res/flashloaders/stm32f4lv.s
 static const uint8_t loader_code_stm32f4_lv[] = {
     0xdf, 0xf8, 0x24, 0xc0,
     0xdf, 0xf8, 0x24, 0xa0,
@@ -132,7 +132,7 @@ static const uint8_t loader_code_stm32f4_lv[] = {
     0x0e, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32h5.s -- 128-bit quad-word programming, waits on NSSR BSY
+// stlink/res/flashloaders/stm32h5.s -- 128-bit quad-word programming, waits on NSSR BSY
 static const uint8_t loader_code_stm32h5[] = {
     0xdf, 0xf8, 0x34, 0xc0,
     0xdf, 0xf8, 0x34, 0xa0,
@@ -152,7 +152,7 @@ static const uint8_t loader_code_stm32h5[] = {
     0x20, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32l4.s
+// stlink/res/flashloaders/stm32l4.s
 static const uint8_t loader_code_stm32l4[] = {
     0xdf, 0xf8, 0x28, 0xc0,
     0xdf, 0xf8, 0x28, 0xa0,
@@ -169,7 +169,7 @@ static const uint8_t loader_code_stm32l4[] = {
     0x10, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32f7.s
+// stlink/res/flashloaders/stm32f7.s
 static const uint8_t loader_code_stm32f7[] = {
     0xdf, 0xf8, 0x28, 0xc0,
     0xdf, 0xf8, 0x28, 0xa0,
@@ -186,7 +186,7 @@ static const uint8_t loader_code_stm32f7[] = {
     0x0e, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32f7lv.s
+// stlink/res/flashloaders/stm32f7lv.s
 static const uint8_t loader_code_stm32f7_lv[] = {
     0xdf, 0xf8, 0x28, 0xc0,
     0xdf, 0xf8, 0x28, 0xa0,
@@ -203,7 +203,7 @@ static const uint8_t loader_code_stm32f7_lv[] = {
     0x0e, 0x00, 0x00, 0x00
 };
 
-// flashloaders/stm32l5.s
+// stlink/res/flashloaders/stm32l5.s
 static const uint8_t loader_code_stm32l5[] = {
     0xdf, 0xf8, 0x40, 0xc0,
     0x9c, 0x45, 0x02, 0xd1,
@@ -228,7 +228,7 @@ static const uint8_t loader_code_stm32l5[] = {
     0xfa, 0x20, 0x00, 0x00,
 };
 
-// flashloaders/stm32u3.s
+// stlink/res/flashloaders/stm32u3.s
 static const uint8_t loader_code_stm32u3[] = {
     0xdf, 0xf8, 0xe0, 0xc0,
     0x9c, 0x45, 0x04, 0xd1,
@@ -295,7 +295,7 @@ static const uint8_t loader_code_stm32u3[] = {
     0x01, 0x40, 0x00, 0x00,
 };
 
-// flashloaders/stm32u5.s
+// stlink/res/flashloaders/stm32u5.s
 static const uint8_t loader_code_stm32u5[] = {
     0xdf, 0xf8, 0xe0, 0xc0,
     0x9c, 0x45, 0x04, 0xd1,
@@ -569,7 +569,7 @@ int32_t stlink_flash_loader_write_to_sram(stlink_t *sl, stm32_addr_t* addr, uint
   *         programs in one step.
   * @param  sl Pointer to the stlink context
   * @retval Block size in bytes, 1 for devices without a flash loader
-  * @note   Taken from the copy loops of the loader sources in flashloaders/:
+  * @note   Taken from the copy loops of the loader sources in stlink/res/flashloaders/:
   *         half-words in stm32f0.s (STM32F0/F1/F3), words in stm32f4.s,
   *         stm32f7.s and stm32lx.s (STM32L0/L1), double-words in stm32l4.s,
   *         stm32l5.s and stm32u3.s (regular programming), quad-words in
