@@ -30,8 +30,6 @@
  * without <sys/mman.h> gets the drop-in of stlink-env/mman. */
 #include <sys/mman.h>
 
-#include <unistd.h>
-
 #include <fcntl.h>
 #include <sys/stat.h>
 
