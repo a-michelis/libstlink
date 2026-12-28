@@ -102,14 +102,6 @@ add_subdirectory(stlink)
 # Build toolset executables
 ###
 
-# st-common: helpers shared by several tools, which are not part of the library, and on
-# Windows getopt. A static library, so that each tool links only what it uses.
-add_library(st-common STATIC st-common/src/cmdline.c)
-target_include_directories(st-common PUBLIC st-common/include/st-common)
-target_link_libraries(st-common PUBLIC libusb::libusb) # libusb.h, which usb.h of the library includes
-# the drop-ins: getopt (code and header, for the tools), unistd (the library's headers include it)
-target_link_libraries(st-common PUBLIC stlink-env-getopt stlink-env-unistd)
-
 # Platform-specific library linking
 if (WIN32)
     set(STLINK_LIB_TO_LINK ${STLINK_LIB_STATIC})
@@ -119,13 +111,10 @@ endif()
 
 message(STATUS "STLINK_LIB_TO_LINK: ${STLINK_LIB_TO_LINK}")
 
-# Create, link and install the tool executables: each from the source files of its directory
+# st-common, the helpers the tools share, and the tools: each in its own directory
+add_subdirectory(st-common)
 foreach (tool st-info st-trace st-server st-flash st-util)
-    file(GLOB TOOL_SOURCES ${tool}/src/*.c)
-    add_executable(${tool} ${TOOL_SOURCES})
-    target_include_directories(${tool} PRIVATE ${tool}/include)
-    target_link_libraries(${tool} PRIVATE st-common ${STLINK_LIB_TO_LINK})
-    install(TARGETS ${tool} RUNTIME_DEPENDENCY_SET stlink_deps DESTINATION ${CMAKE_INSTALL_BINDIR})
+    add_subdirectory(${tool})
 endforeach ()
 if (WIN32)
     # Windows: adds the dependencies of the DLL to stlink_deps (installed for MSVC below) and
