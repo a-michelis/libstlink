@@ -46,3 +46,14 @@ endif ()
 if (NOT WIN32)
     stlink_add_test(remote-serve LIB ${TEST_LIB})
 endif ()
+
+# The tests that use private headers of the library (stlink_hw.h, progress.h, stlink_error_internal.h)
+foreach (test progress hw read_mem write_mem usb-list)
+    if (TARGET test-${test})
+        target_include_directories(
+            test-${test}
+            PRIVATE
+                ${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink
+        )
+    endif()
+endforeach ()

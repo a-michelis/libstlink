@@ -23,6 +23,8 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_source_files_properties("${CMAKE_SOURCE_DIR}/st-flash/src/flash.c" PROPERTIES
         COMPILE_DEFINITIONS main=st_flash_main
         COMPILE_OPTIONS -Wno-missing-prototypes)
+    # stlink_error_internal.h, a private header of the library
+    target_include_directories(test-st-flash PRIVATE ${CMAKE_SOURCE_DIR}/stlink/include_pv/stlink)
     # the chip descriptions of the source tree, for the checks that use them
     target_compile_definitions(test-st-flash PRIVATE TEST_CHIPS_DIR="${CMAKE_SOURCE_DIR}/stlink/res/config/chips")
 endif ()

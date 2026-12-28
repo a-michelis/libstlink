@@ -108,6 +108,25 @@ set_target_properties(${STLINK_LIB_SHARED} PROPERTIES
 # Header files of the installed library, for the exported target (see stlinkTargets.cmake)
 target_include_directories(${STLINK_LIB_SHARED} INTERFACE $<INSTALL_INTERFACE:${STLINK_INCLUDE_PATH}>)
 
+# Include directories: the public headers (and the generated version.h) for the library and, as
+# system headers, for its users; the private headers for the library only. Two calls for the public
+# ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
+# warnings of its own headers.
+target_include_directories(
+    ${STLINK_LIB_SHARED}
+    SYSTEM INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/stlink>
+        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/inc>
+)
+
+target_include_directories(
+    ${STLINK_LIB_SHARED}
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stlink
+        ${PROJECT_BINARY_DIR}/inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv/stlink
+)
+
 # Windows: STLINK_API marks only the public API with __declspec(dllexport), but the
 # DLL keeps exporting all functions as before, including the internal ones exported
 # by earlier releases.
@@ -164,6 +183,25 @@ set_target_properties(${STLINK_LIB_STATIC} PROPERTIES OUTPUT_NAME ${STLINK_LIB_S
 
 # Header files of the installed library, for the exported target (see stlinkTargets.cmake)
 target_include_directories(${STLINK_LIB_STATIC} INTERFACE $<INSTALL_INTERFACE:${STLINK_INCLUDE_PATH}>)
+
+# Include directories: the public headers (and the generated version.h) for the library and, as
+# system headers, for its users; the private headers for the library only. Two calls for the public
+# ones: SYSTEM PUBLIC would make them system headers for the library itself too and hide the
+# warnings of its own headers.
+target_include_directories(
+    ${STLINK_LIB_STATIC}
+    SYSTEM INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/stlink>
+        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/inc>
+)
+
+target_include_directories(
+    ${STLINK_LIB_STATIC}
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stlink
+        ${PROJECT_BINARY_DIR}/inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/include_pv/stlink
+)
 
 target_link_libraries(${STLINK_LIB_STATIC} ${STLINK_LIB_DEPENDENCIES})
 
